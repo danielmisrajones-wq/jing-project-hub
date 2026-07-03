@@ -822,7 +822,11 @@ async function load() {
 }
 
 const IDEAS_KEY  = 'jing_hub_ideas';
-const GANTT_FILE = 'jing_gantt_planner.html';
+// Derive planner URL relative to wherever this file is hosted
+const GANTT_FILE = (() => {
+  const here = window.location.href.replace(/[^/]*$/, '');
+  return here + 'jing_gantt_planner.html';
+})();
 
 const STAGES     = ['Idea','Design','Deliver','Roll out','Track','Closed'];
 const TIERS      = ['Must do','Strategic initiative','Simple win','Low priority'];
