@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JING · Gantt Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:#162040; --forest:#1B4332; --teal:#1F7A6E; --mist:#5FB3A8;
+  --sky:#B0D9E8; --coral:#C93B1A; --sage:#82B59A; --gold:#B8A46E;
+  --bg:#EAF3F5; --surface:#FFFFFF; --surf2:#DCECef;
+  --border:rgba(22,32,64,0.09); --border-md:rgba(22,32,64,0.18);
+  --text-pri:#0E1A2B; --text-sec:#2E5062; --text-hint:#6B8FA0;
+  --r-sm:6px; --r-md:9px; --r-lg:13px; --font:'Inter',system-ui,sans-serif;
+}
+body { font-family:var(--font); background:var(--bg); color:var(--text-pri); font-size:14px; line-height:1.5; min-height:100vh; }
+
+/* Header */
+.header { background:linear-gradient(135deg,var(--ink) 0%,#1B3A50 55%,var(--forest) 100%); border-radius:0 0 var(--r-lg) var(--r-lg); padding:14px 24px; position:sticky; top:0; z-index:50; box-shadow:0 2px 12px rgba(22,32,64,0.22); }
+.header-row1 { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-divider { width:1px; height:26px; background:rgba(255,255,255,0.12); margin:0 2px; }
+.wordmark { font-size:10px; color:rgba(255,255,255,0.45); letter-spacing:.18em; text-transform:uppercase; }
+.sub { font-size:10px; color:rgba(255,255,255,0.35); letter-spacing:.12em; text-transform:uppercase; margin-top:1px; }
+.back-btn { display:flex; align-items:center; gap:5px; background:rgba(255,255,255,0.1); border:0.5px solid rgba(255,255,255,0.18); border-radius:var(--r-sm); padding:4px 10px; color:rgba(255,255,255,0.7); font-size:11px; cursor:pointer; font-family:var(--font); text-decoration:none; transition:background .15s; }
+.back-btn:hover { background:rgba(255,255,255,0.16); color:#fff; }
+.proj-name-input { background:transparent; border:none; color:#fff; font-size:16px; font-weight:600; outline:none; letter-spacing:-0.01em; font-family:var(--font); min-width:160px; }
+.proj-name-input::placeholder { color:rgba(255,255,255,0.3); }
+.header-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.end-block { background:rgba(255,255,255,0.08); border-radius:var(--r-md); padding:6px 12px; border:0.5px solid rgba(255,255,255,0.12); }
+.end-label { font-size:9px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:.1em; }
+.end-input { background:transparent; border:none; color:#fff; font-size:12px; font-weight:600; outline:none; cursor:pointer; font-family:var(--font); }
+.end-days { font-size:9px; color:rgba(255,255,255,0.4); margin-top:1px; }
+.stats-row { display:flex; gap:20px; flex-wrap:wrap; }
+.stat-n { font-size:17px; font-weight:600; line-height:1; }
+.stat-l { font-size:9px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:.06em; margin-top:2px; }
+
+/* Buttons */
+.btn { border:none; border-radius:var(--r-md); cursor:pointer; font-size:12px; font-weight:500; padding:6px 14px; font-family:var(--font); transition:opacity .15s; }
+.btn-teal { background:var(--teal); color:#fff; } .btn-teal:hover { opacity:.85; }
+.btn-ink  { background:var(--ink);  color:#fff; } .btn-ink:hover  { opacity:.85; }
+.btn-surf { background:var(--surf2);color:var(--text-sec); } .btn-surf:hover { opacity:.8; }
+.btn-ghost { background:rgba(255,255,255,0.1); color:#fff; border:0.5px solid rgba(255,255,255,0.18); } .btn-ghost:hover { background:rgba(255,255,255,0.16); }
+.btn-danger { background:#FAEAE6; color:#A33018; }
+
+/* Toolbar */
+.toolbar { background:var(--surface); border-bottom:0.5px solid var(--border); padding:9px 24px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.view-toggle { display:flex; gap:2px; background:var(--surf2); border-radius:var(--r-sm); padding:3px; }
+.vbtn { padding:4px 12px; font-size:12px; border:none; background:transparent; color:var(--text-hint); cursor:pointer; border-radius:4px; font-family:var(--font); transition:all .15s; }
+.vbtn.active { background:var(--surface); color:var(--ink); border:0.5px solid var(--border); font-weight:500; }
+.filter-group { display:flex; align-items:center; gap:5px; }
+.filter-label { font-size:11px; color:var(--text-sec); white-space:nowrap; }
+.filter-select { font-size:12px; padding:4px 8px; border:0.5px solid var(--border-md); border-radius:var(--r-sm); background:var(--surface); color:var(--text-pri); font-family:var(--font); cursor:pointer; }
+.clear-btn { font-size:11px; color:var(--teal); cursor:pointer; border:none; background:transparent; text-decoration:underline; font-family:var(--font); }
+.today-label { margin-left:auto; font-size:11px; color:var(--text-hint); }
+
+.content { padding:18px 24px; }
+
+/* Project links banner */
+.proj-links-bar { background:var(--surface); border:0.5px solid var(--border); border-radius:var(--r-md); padding:9px 14px; margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.proj-links-label { font-size:10px; font-weight:600; color:var(--text-hint); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+.link-chip { display:inline-flex; align-items:center; gap:5px; background:var(--surf2); border-radius:20px; padding:3px 10px; font-size:11px; color:var(--text-sec); text-decoration:none; transition:background .15s; }
+.link-chip:hover { background:var(--sky); color:var(--ink); }
+.link-chip-icon { font-size:11px; }
+
+/* Workstream */
+.ws-card { border-radius:var(--r-lg); overflow:hidden; border:0.5px solid var(--border); box-shadow:0 1px 6px rgba(22,32,64,0.06); margin-bottom:12px; }
+.ws-card.risk { border-color:rgba(201,59,26,0.25); }
+.ws-card.warning { border-color:rgba(184,164,110,0.3); }
+.ws-header { background:linear-gradient(135deg,var(--ink),#1B3A50 60%,var(--forest)); padding:12px 16px; display:flex; align-items:center; gap:10px; }
+.ws-collapse-btn { background:none; border:none; color:rgba(255,255,255,0.4); font-size:12px; cursor:pointer; padding:0; min-width:16px; }
+.ws-name { font-weight:600; color:#fff; font-size:13px; }
+.ws-meta { display:flex; gap:14px; margin-top:7px; align-items:center; flex-wrap:wrap; }
+.ws-meta-item { font-size:11px; color:rgba(255,255,255,0.45); }
+.ws-meta-item.danger { color:#F5A89A; }
+.ws-actions { display:flex; gap:5px; margin-left:auto; flex-shrink:0; }
+.ws-body { background:var(--surface); }
+.ws-links-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 16px 2px; border-top:0.5px solid rgba(255,255,255,0.1); margin-top:5px; }
+.ws-link-chip { display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.12); border-radius:20px; padding:2px 9px; font-size:10px; color:rgba(255,255,255,0.7); text-decoration:none; cursor:pointer; transition:background .15s; }
+.ws-link-chip:hover { background:rgba(255,255,255,0.2); color:#fff; }
+.progress-wrap { width:90px; height:3px; background:rgba(255,255,255,0.15); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:2px; transition:width .3s; }
+.pill { font-size:10px; font-weight:500; padding:2px 8px; border-radius:20px; white-space:nowrap; display:inline-flex; align-items:center; }
+
+/* Task */
+.task-row { display:flex; align-items:stretch; border-top:0.5px solid var(--bg); }
+.task-row:first-child { border-top:0.5px solid var(--border); }
+.task-bar { width:3px; flex-shrink:0; }
+.task-body { flex:1; padding:10px 14px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; }
+.task-name { font-size:13px; font-weight:500; }
+.task-name.complete { text-decoration:line-through; color:var(--text-hint); }
+.task-badges { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:4px; align-items:center; }
+.task-meta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.task-meta-item { font-size:11px; color:var(--text-sec); }
+.task-meta-item.danger { color:var(--coral); }
+.task-meta-item.warn { color:var(--gold); }
+.task-meta-item.hint { color:var(--text-hint); font-style:italic; }
+.task-progress { margin-top:6px; display:flex; align-items:center; gap:7px; }
+.task-prog-bar { width:70px; height:3px; background:var(--surf2); border-radius:2px; overflow:hidden; }
+.task-prog-fill { height:100%; border-radius:2px; }
+.task-prog-label { font-size:10px; color:var(--text-hint); }
+.task-actions { display:flex; gap:5px; align-items:center; padding-top:2px; }
+.task-status-select { font-size:11px; padding:4px 6px; border:0.5px solid var(--border-md); border-radius:var(--r-sm); background:var(--surface); color:var(--text-pri); font-family:var(--font); cursor:pointer; max-width:105px; }
+.task-links-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:2px 14px 5px 17px; }
+.task-link-chip { display:inline-flex; align-items:center; gap:4px; background:var(--surf2); border-radius:20px; padding:2px 9px; font-size:10px; color:var(--text-sec); text-decoration:none; transition:background .15s; }
+.task-link-chip:hover { background:var(--sky); color:var(--ink); }
+.task-comment-row { padding:4px 14px 10px 17px; display:flex; align-items:flex-start; gap:7px; }
+.task-comment-input { flex:1; font-size:12px; font-family:var(--font); color:var(--text-sec); background:var(--bg); border:0.5px solid transparent; border-radius:var(--r-sm); outline:none; padding:6px 9px; transition:border-color .15s,background .15s; min-width:0; resize:none; line-height:1.5; min-height:32px; }
+.task-comment-input::placeholder { color:var(--text-hint); font-style:italic; }
+.task-comment-input:focus { border-color:var(--mist); background:var(--surface); }
+.task-comment-icon { font-size:12px; color:var(--text-hint); flex-shrink:0; padding-top:7px; }
+.task-add-row { padding:8px 16px; border-top:0.5px dashed var(--border); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+/* Drag and drop */
+.drag-handle { cursor:grab; color:rgba(255,255,255,0.35); font-size:13px; padding:0 4px; flex-shrink:0; user-select:none; transition:color .15s; }
+.drag-handle:hover { color:rgba(255,255,255,0.8); }
+.drag-handle:active { cursor:grabbing; }
+.drag-handle-task { cursor:grab; color:var(--text-hint); font-size:12px; padding:0 6px 0 2px; flex-shrink:0; user-select:none; line-height:1; transition:color .15s; align-self:center; }
+.drag-handle-task:hover { color:var(--text-sec); }
+.drag-handle-task:active { cursor:grabbing; }
+.ws-card.dragging { opacity:0.4; }
+.task-row.dragging { opacity:0.4; }
+.ws-card.drag-over-top { border-top:2.5px solid var(--teal) !important; }
+.ws-card.drag-over-bottom { border-bottom:2.5px solid var(--teal) !important; }
+.task-row.drag-over-top { border-top:2px solid var(--mist) !important; }
+.task-row.drag-over-bottom { border-bottom:2px solid var(--mist) !important; }
+.ws-body.drag-over-empty { background:rgba(95,179,168,0.07) !important; outline:1.5px dashed var(--mist); outline-offset:-3px; }
+/* Drop zone strip sits above each ws-card, invisible, catches the drop for ws reordering */
+.ws-drop-strip { height:0; overflow:visible; position:relative; z-index:10; }
+.ws-drop-strip-inner { position:absolute; left:0; right:0; top:-14px; height:28px; }
+.decision-row { display:flex; align-items:stretch; border-top:0.5px solid var(--bg); background:#FAF8F2; }
+.decision-bar { width:3px; flex-shrink:0; background:var(--gold); }
+.decision-body { flex:1; padding:10px 14px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; }
+.decision-name { font-size:13px; font-weight:500; color:var(--text-pri); }
+.decision-meta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:4px; }
+.decision-meta-item { font-size:11px; color:var(--text-sec); }
+.decision-meta-item.hint { color:var(--text-hint); font-style:italic; }
+.decision-icon-badge { font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; background:#F0EBDA; color:#7A6A3D; white-space:nowrap; display:inline-flex; align-items:center; gap:3px; }
+.decision-actions { display:flex; gap:5px; align-items:center; padding-top:2px; }
+.decision-add-row { padding:8px 16px; border-top:0.5px dashed var(--border); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+/* Subtasks */
+.subtask-section { background:rgba(234,243,245,0.5); border-top:0.5px solid var(--border); }
+.subtask-header { display:flex; align-items:center; gap:8px; padding:6px 14px 4px 20px; }
+.subtask-toggle { background:none; border:none; color:var(--text-hint); font-size:10px; cursor:pointer; font-family:var(--font); padding:0; display:flex; align-items:center; gap:4px; }
+.subtask-row { display:flex; align-items:stretch; border-top:0.5px solid var(--border); }
+.subtask-indent { width:20px; flex-shrink:0; background:var(--surf2); display:flex; align-items:center; justify-content:center; }
+.subtask-indent-line { width:1.5px; height:100%; background:var(--border-md); }
+.subtask-bar { width:3px; flex-shrink:0; }
+.subtask-body { flex:1; padding:7px 14px; display:grid; grid-template-columns:1fr auto; gap:6px; align-items:start; }
+.subtask-name { font-size:12px; font-weight:500; }
+.subtask-name.complete { text-decoration:line-through; color:var(--text-hint); }
+.subtask-meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:2px; }
+.subtask-meta-item { font-size:10px; color:var(--text-hint); }
+.subtask-meta-item.danger { color:var(--coral); }
+.subtask-links-row { display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:2px 14px 5px 36px; background:rgba(234,243,245,0.5); border-top:0.5px solid var(--bg); }
+.subtask-actions { display:flex; gap:4px; align-items:center; padding-top:1px; }
+.subtask-status-select { font-size:10px; padding:3px 5px; border:0.5px solid var(--border-md); border-radius:var(--r-sm); background:var(--surface); color:var(--text-pri); font-family:var(--font); cursor:pointer; max-width:95px; }
+.subtask-add-row { padding:5px 14px 8px 20px; border-top:0.5px dashed var(--border); }
+
+/* Links editor in modal */
+.links-section { border:0.5px solid var(--border-md); border-radius:var(--r-md); overflow:hidden; margin-bottom:13px; }
+.links-section-header { background:var(--surf2); padding:7px 12px; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-sec); display:flex; justify-content:space-between; align-items:center; }
+.link-item { display:flex; gap:6px; padding:7px 12px; border-top:0.5px solid var(--border); align-items:center; }
+.link-item-label { flex:1; font-size:12px; color:var(--text-pri); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.link-item-url { flex:2; font-size:11px; color:var(--teal); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.add-link-row { display:flex; gap:6px; padding:7px 12px; border-top:0.5px dashed var(--border); align-items:center; }
+.link-input { flex:1; padding:5px 8px; border:0.5px solid var(--border-md); border-radius:var(--r-sm); font-size:12px; color:var(--text-pri); background:var(--bg); outline:none; font-family:var(--font); }
+.link-input:focus { outline:2px solid var(--mist); outline-offset:1px; }
+.divider { height:0.5px; background:var(--border); margin:12px 0; }
+
+/* Timeline */
+.tl-wrap { overflow-x:auto; }
+.tl-inner { min-width:760px; }
+.tl-head { background:var(--ink); border-radius:var(--r-md) var(--r-md) 0 0; padding:9px 14px; display:flex; align-items:center; }
+.tl-name-col { width:190px; flex-shrink:0; font-size:10px; color:rgba(255,255,255,0.4); font-weight:500; text-transform:uppercase; letter-spacing:.07em; }
+.tl-axis { flex:1; position:relative; height:18px; }
+.tl-month { position:absolute; font-size:10px; color:rgba(255,255,255,0.4); white-space:nowrap; transform:translateX(-50%); }
+.tl-body { position:relative; background:var(--surface); border-radius:0 0 var(--r-md) var(--r-md); border:0.5px solid var(--border); border-top:none; }
+.tl-today { position:absolute; top:0; bottom:0; width:1.5px; background:var(--coral); z-index:5; pointer-events:none; }
+.tl-today-label { position:absolute; top:4px; left:-10px; background:var(--coral); color:#fff; font-size:9px; padding:1px 5px; border-radius:4px; white-space:nowrap; }
+.tl-ws-row { display:flex; align-items:center; border-bottom:0.5px solid var(--border); background:var(--surf2); padding:7px 0; }
+.tl-task-row { display:flex; align-items:center; border-bottom:0.5px solid var(--bg); padding:4px 0; }
+.tl-label { width:190px; flex-shrink:0; padding:0 14px; font-size:12px; font-weight:600; color:var(--text-pri); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tl-task-label { width:190px; flex-shrink:0; padding:0 14px 0 26px; font-size:11px; color:var(--text-sec); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tl-bars { flex:1; position:relative; height:22px; }
+.tl-ws-bar { position:absolute; height:6px; top:7px; border-radius:3px; opacity:.2; }
+.tl-task-bar-item { position:absolute; height:16px; top:3px; border-radius:4px; cursor:pointer; overflow:hidden; }
+.tl-task-bar-fill { height:100%; border-radius:4px; background:rgba(255,255,255,0.28); }
+.tl-task-bar-label { position:absolute; inset:0; display:flex; align-items:center; padding-left:4px; font-size:9px; color:#fff; font-weight:500; overflow:hidden; white-space:nowrap; }
+
+/* Empty */
+.empty { text-align:center; padding:56px 24px; color:var(--text-hint); font-size:13px; }
+.empty-icon { font-size:36px; margin-bottom:10px; }
+
+/* Modal */
+.modal-bg { position:fixed; inset:0; background:rgba(14,26,43,0.55); z-index:100; display:flex; align-items:center; justify-content:center; }
+.modal { background:var(--surface); border-radius:var(--r-lg); padding:26px; min-width:420px; max-width:560px; width:90%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 40px rgba(22,32,64,0.22); border:0.5px solid var(--border-md); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.modal-title { font-size:14px; font-weight:600; color:var(--text-pri); }
+.modal-close { background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-hint); }
+.field { margin-bottom:13px; }
+.field-label { display:block; font-size:10px; font-weight:500; color:var(--text-sec); margin-bottom:5px; text-transform:uppercase; letter-spacing:.07em; }
+.field-input,.field-select,.field-textarea { width:100%; padding:7px 10px; border:0.5px solid var(--border-md); border-radius:var(--r-sm); font-size:13px; color:var(--text-pri); outline:none; font-family:var(--font); background:var(--bg); }
+.field-input:focus,.field-select:focus,.field-textarea:focus { outline:2px solid var(--mist); outline-offset:1px; }
+.field-textarea { min-height:56px; resize:vertical; }
+.field-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.must-start-hint { background:#D6EEE9; border-radius:var(--r-md); padding:8px 12px; margin-bottom:13px; font-size:12px; color:var(--forest); }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+.sync-info { background:var(--surf2); border-radius:var(--r-md); padding:10px 12px; margin-bottom:14px; font-size:12px; color:var(--text-sec); line-height:1.7; }
+.import-err { background:#FAEAE6; color:#A33018; border-radius:var(--r-md); padding:8px 12px; font-size:12px; margin-bottom:10px; }
+
+/* Toast */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:9px 20px; border-radius:var(--r-md); font-size:13px; font-weight:500; z-index:300; opacity:0; transition:opacity .2s; pointer-events:none; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- Password screen -->
+<div id="passwordScreen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#162040,#1B4332);z-index:9000;;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;padding:36px 40px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px">
+      <rect width="40" height="40" rx="3" fill="#162040"/>
+      <text x="3.5" y="17" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="white">JI</text>
+      <line x1="9" y1="36.5" x2="32" y2="3.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="18.5" y="36" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="white">NG</text>
+    </svg>
+    <div style="font-family:'Georgia',serif;font-size:18px;font-weight:700;color:#162040;margin-bottom:4px">JING Workspace</div>
+    <div style="font-size:12px;color:#6B8FA0;margin-bottom:24px">Gantt Planner</div>
+    <input id="pwInput" type="password" placeholder="Enter password"
+      style="width:100%;padding:10px 14px;border:1.5px solid rgba(22,32,64,0.18);border-radius:8px;font-size:14px;font-family:inherit;outline:none;margin-bottom:10px"
+      onkeydown="if(event.key==='Enter')checkPassword()">
+    <div id="pwError" style="font-size:12px;color:#C93B1A;min-height:16px;margin-bottom:10px"></div>
+    <button onclick="checkPassword()" style="width:100%;padding:11px;background:#162040;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Sign in</button>
+  </div>
+</div>
+
+<!-- Loading screen -->
+<div id="appLoadScreen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#162040,#1B4332);z-index:8000;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="40" height="40" rx="3" fill="white"/>
+    <text x="3.5" y="17" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">JI</text>
+    <line x1="9" y1="36.5" x2="32" y2="3.5" stroke="#0E1A2B" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="18.5" y="36" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">NG</text>
+  </svg>
+  <div id="loadMsg" style="color:rgba(255,255,255,0.7);font-size:13px;font-family:'Inter',sans-serif">Loading project…</div>
+</div>
+
+<!-- Sync indicator -->
+<div id="syncDot" style="display:none;position:fixed;top:12px;right:16px;z-index:200;;align-items:center;gap:5px;background:rgba(22,32,64,0.7);padding:4px 10px;border-radius:20px">
+  <div id="syncDotInner" style="width:7px;height:7px;border-radius:50%;background:#82B59A"></div>
+  <span id="syncMsg" style="font-size:10px;color:rgba(255,255,255,0.7);font-family:'Inter',sans-serif">Synced</span>
+</div>
+
+<div id="appBody" style="display:none">
+
+<div class="header">
+  <div class="header-row1">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <rect width="40" height="40" rx="3" fill="white"/>
+        <text x="3.5" y="17" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">JI</text>
+        <line x1="9" y1="36.5" x2="32" y2="3.5" stroke="#0E1A2B" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="18.5" y="36" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">NG</text>
+      </svg>
+      <div><div class="wordmark">Workspace</div><div class="sub">Gantt Planner</div></div>
+      <div class="brand-divider"></div>
+      <a href="jing_gantt_hub.html" class="back-btn" id="backBtn" style="display:none">← All Projects</a>
+      <input class="proj-name-input" id="projName" value="Project" placeholder="Project name…" oninput="state.projectName=this.value;await saveState();updateStats()">
+    </div>
+    <div class="header-actions">
+      <div class="end-block">
+        <div class="end-label">Project End</div>
+        <input class="end-input" id="projEnd" type="date" oninput="state.projectEnd=this.value;await saveState();updateStats()">
+        <div class="end-days" id="daysLeft"></div>
+      </div>
+      <button class="btn btn-ghost" onclick="openSync()">⇄ Sync Excel</button>
+      <button class="btn btn-teal" onclick="openAddWS()">+ Workstream</button>
+    </div>
+  </div>
+  <div class="stats-row" id="statsRow"></div>
+</div>
+
+<div class="toolbar">
+  <div class="view-toggle">
+    <button class="vbtn active" id="vbtn-list" onclick="setView('list')">🗂 List</button>
+    <button class="vbtn" id="vbtn-timeline" onclick="setView('timeline')">📅 Timeline</button>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Status</span>
+    <select class="filter-select" id="filterStatus" onchange="render()">
+      <option value="All">All Statuses</option>
+      <option>Not Started</option><option>In Progress</option>
+      <option>Complete</option><option>Blocked</option><option>On Hold</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Owner</span>
+    <select class="filter-select" id="filterOwner" onchange="render()">
+      <option value="All">All Owners</option>
+    </select>
+  </div>
+  <button class="clear-btn" id="clearFilters" onclick="clearFilters()" style="display:none">Clear filters</button>
+  <span class="today-label" id="todayLabel"></span>
+</div>
+
+<div class="content" id="content"></div>
+<div id="modalMount"></div>
+<div class="toast" id="toast"></div>
+</div><!-- end appBody -->
+
+<script>
+// ── Supabase config ───────────────────────────────────────────────────────────
+const SB_URL = 'https://iuqtbanpkvuyfrhhcwmu.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cXRiYW5wa3Z1eWZyaGhjd211Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1OTMyNTQsImV4cCI6MjA5NzE2OTI1NH0.stfdKZRrWZeMJ4V-UBKqys_4MjVgKOvV804o7D5Z_mY';
+const SB_HEADERS = { 'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Prefer':'return=representation' };
+
+async function sbFetch(path, opts={}) {
+  const res = await fetch(SB_URL+path, { headers:SB_HEADERS, ...opts });
+  if(!res.ok){ const e=await res.text(); throw new Error(e); }
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+}
+async function dbGet(id) {
+  try { const r=await sbFetch(`/rest/v1/jing_gantt_meta?id=eq.${encodeURIComponent(id)}&select=data`); return r[0]?.data||null; } catch{ return null; }
+}
+async function dbSet(id, data) {
+  try {
+    await sbFetch('/rest/v1/jing_gantt_meta',{
+      method:'POST',
+      headers:{...SB_HEADERS,'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body: JSON.stringify({ id, data, updated_at:new Date().toISOString() })
+    });
+  } catch(e){ console.error('dbSet',e); }
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+function checkPassword() {
+  const val = document.getElementById('pwInput').value;
+  if(val === 'Jd1@nng') {
+    sessionStorage.setItem('jing_auth','1');
+    document.getElementById('passwordScreen').style.display='none';
+    document.getElementById('appLoadScreen').style.display='flex';
+    loadAndInit();
+  } else {
+    const err=document.getElementById('pwError');
+    err.textContent='Incorrect password — please try again';
+    document.getElementById('pwInput').style.borderColor='#C93B1A';
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').focus();
+    setTimeout(()=>{ err.textContent=''; document.getElementById('pwInput').style.borderColor='rgba(22,32,64,0.18)'; },3000);
+  }
+}
+
+function setSyncState(s) {
+  const dot=document.getElementById('syncDotInner'), msg=document.getElementById('syncMsg'); if(!dot) return;
+  if(s==='saving'){dot.style.background='#B8A46E';msg.textContent='Saving…';}
+  else if(s==='saved'){dot.style.background='#82B59A';msg.textContent='Synced';}
+  else if(s==='polling'){dot.style.background='#5FB3A8';msg.textContent='Checking…';}
+  else if(s==='error'){dot.style.background='#C93B1A';msg.textContent='Offline';}
+}
+
+// ── Bootstrap ──────────────────────────────────────────────────────────────────
+const PROJECT_ID  = window.location.hash.slice(1) || null;
+const DB_KEY      = PROJECT_ID ? 'gantt_'+PROJECT_ID : 'gantt_standalone';
+const HUB_KEY_DB  = 'hub_projects';
+if(PROJECT_ID) document.getElementById('backBtn').style.display='flex';
+
+function dateStr(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function parseDate(s){ if(!s) return null; const d=new Date(s); return isNaN(d)?null:d; }
+function today(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function calDays(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function fmtDate(d){ if(!d) return ''; return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function workdaySub(date,days){ let d=new Date(date),r=days; while(r>0){d.setDate(d.getDate()-1);if(d.getDay()!==0&&d.getDay()!==6)r--;} return d; }
+
+const EMPTY_STATE = { projectName:'New Project', projectEnd:'', links:[], workstreams:[] };
+const SAMPLE_STATE = {
+  projectName:'New Project', projectEnd:dateStr(120), links:[],
+  workstreams:[
+    {id:'ws1',name:'Discovery & Research',owner:'Alice Chen',dueDate:dateStr(30),status:'In Progress',notes:'',links:[],decisions:[],collapsed:false,
+     tasks:[
+      {id:'t1',name:'Stakeholder interviews',owner:'Alice Chen',dueDate:dateStr(14),duration:5,status:'In Progress',pct:80,priority:'High',notes:'5 interviews scheduled',links:[],comment:'',subtasks:[]},
+      {id:'t2',name:'Competitive analysis',owner:'Bob Smith',dueDate:dateStr(21),duration:8,status:'Not Started',pct:0,priority:'Medium',notes:'',links:[],comment:'',subtasks:[]},
+      {id:'t3',name:'Requirements doc',owner:'Alice Chen',dueDate:dateStr(30),duration:10,status:'Not Started',pct:0,priority:'High',notes:'Needs sign-off',links:[],comment:'',subtasks:[]},
+    ]},
+    {id:'ws2',name:'Design',owner:'Carol Jones',dueDate:dateStr(60),status:'Not Started',notes:'',links:[],decisions:[],collapsed:false,
+     tasks:[
+      {id:'t4',name:'Wireframes',owner:'Carol Jones',dueDate:dateStr(45),duration:10,status:'Not Started',pct:0,priority:'High',notes:'',links:[],comment:'',subtasks:[]},
+      {id:'t5',name:'Visual design',owner:'Carol Jones',dueDate:dateStr(55),duration:8,status:'Not Started',pct:0,priority:'Medium',notes:'Awaiting wireframes',links:[],comment:'',subtasks:[]},
+    ]},
+  ]
+};
+
+let state = EMPTY_STATE;
+
+function migrateState(s){
+  if(!s) return s;
+  s.links=s.links||[];
+  s.workstreams.forEach(ws=>{
+    ws.links=ws.links||[]; ws.decisions=ws.decisions||[];
+    ws.tasks.forEach(t=>{ t.links=t.links||[]; t.subtasks=t.subtasks||[]; t.comment=t.comment||''; t.subtasks.forEach(st=>{ st.links=st.links||[]; }); });
+  });
+  return s;
+}
+
+async function loadAndInit() {
+  try {
+    const saved = await dbGet(DB_KEY);
+    if(saved){ state=migrateState(saved); }
+    else if(PROJECT_ID){ state={...EMPTY_STATE}; }
+    else { state=SAMPLE_STATE; await dbSet(DB_KEY, state); }
+  } catch(e) {
+    document.getElementById('appLoadScreen').innerHTML=`
+      <div style="text-align:center;max-width:380px;padding:24px">
+        <div style="font-size:32px;margin-bottom:12px">🔌</div>
+        <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:8px">Can't connect</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:16px">${e.message}</div>
+        <button onclick="location.reload()" style="padding:9px 20px;background:#fff;color:#162040;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Retry</button>
+      </div>`;
+    return;
+  }
+  document.getElementById('appLoadScreen').style.display='none';
+  document.getElementById('appBody').style.display='';
+  document.getElementById('syncDot').style.display='flex';
+  render();
+
+  // Poll every 30s
+  setInterval(async ()=>{
+    setSyncState('polling');
+    try {
+      const fresh=await dbGet(DB_KEY);
+      if(fresh){ state=migrateState(fresh); render(); setSyncState('saved'); }
+    } catch{ setSyncState('error'); }
+  }, 30000);
+}
+
+// (boot runs at end of script after all functions defined)
+
+async function saveState(){
+  setSyncState('saving');
+  await dbSet(DB_KEY, state);
+  setSyncState('saved');
+  // Also update hub project name/end date if opened from hub
+  if(PROJECT_ID){
+    try{
+      const hub=await dbGet(HUB_KEY_DB);
+      if(hub){ const idx=hub.findIndex(p=>p.id===PROJECT_ID); if(idx>-1){hub[idx].name=state.projectName;hub[idx].endDate=state.projectEnd;hub[idx].updatedAt=new Date().toISOString();await dbSet(HUB_KEY_DB,hub);} }
+    }catch{}
+  }
+}
+
+let currentView='list';
+
+// ── Health ────────────────────────────────────────────────────────────────────
+const HEALTH={
+  complete:{bar:'#1F7A6E',bg:'#D6EEE9',label:'Complete',lbg:'#D6EEE9',ltxt:'#1E4D3A'},
+  overdue: {bar:'#C93B1A',bg:'#FAEAE6',label:'Overdue', lbg:'#FAEAE6',ltxt:'#A33018'},
+  risk:    {bar:'#B8A46E',bg:'#FFFBEB',label:'At Risk', lbg:'#FAEEDA',ltxt:'#854F0B'},
+  warning: {bar:'#5FB3A8',bg:'#EAF3F5',label:'Due Soon',lbg:'#D6EEE9',ltxt:'#1F7A6E'},
+  ok:      {bar:'#162040',bg:'#FFFFFF',label:'On Track',lbg:'#EAF3F5',ltxt:'#2E5062'},
+};
+const PRIORITY={Critical:{bg:'#FAEAE6',txt:'#A33018'},High:{bg:'#FAEAE6',txt:'#A33018'},Medium:{bg:'#FAEEDA',txt:'#854F0B'},Low:{bg:'#D6EEE9',txt:'#1E4D3A'}};
+const STATUS={'Not Started':{bg:'#EAF3F5',txt:'#2E5062',icon:'○'},'In Progress':{bg:'#D6EEE9',txt:'#1F7A6E',icon:'◑'},'Complete':{bg:'#1B4332',txt:'#FFFFFF',icon:'●'},'Blocked':{bg:'#FAEAE6',txt:'#A33018',icon:'✕'},'On Hold':{bg:'#F0EDE8',txt:'#6B5B3E',icon:'⏸'}};
+
+function getHealth(task){
+  const t=today(); if(task.status==='Complete') return 'complete';
+  const due=parseDate(task.dueDate); if(!due) return 'ok';
+  const dDue=calDays(t,due);
+  if(task.status==='Blocked') return 'risk'; if(dDue<0) return 'overdue';
+  if(task.duration){const ms=workdaySub(due,task.duration);if(calDays(t,ms)<0) return 'risk';}
+  if(dDue<=3) return 'warning'; return 'ok';
+}
+function wsHealth(ws){const hs=ws.tasks.map(t=>getHealth(t));if(hs.includes('overdue')) return 'overdue';if(hs.includes('risk')) return 'risk';if(hs.includes('warning')) return 'warning';if(ws.tasks.length>0&&hs.every(h=>h==='complete')) return 'complete';return 'ok';}
+function pill(bg,txt,text){return `<span class="pill" style="background:${bg};color:${txt}">${esc(text)}</span>`;}
+
+// ── Link chip helpers ─────────────────────────────────────────────────────────
+function ensureUrl(u){ return u&&!u.match(/^https?:\/\//i)?'https://'+u:u; }
+function renderLinkChips(links,cls='task-link-chip'){
+  if(!links||!links.length) return '';
+  return links.map(l=>`<a href="${esc(ensureUrl(l.url))}" target="_blank" rel="noopener" class="${cls}" onclick="event.stopPropagation()"><span class="link-chip-icon">🔗</span>${esc(l.label||l.url)}</a>`).join('');
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats(){
+  document.getElementById('projName').value=state.projectName;
+  document.getElementById('projEnd').value=state.projectEnd;
+  const pe=parseDate(state.projectEnd),t=today(),dl=pe?calDays(t,pe):null;
+  const dlEl=document.getElementById('daysLeft');
+  if(dl!==null){dlEl.textContent=dl>=0?`${dl}d remaining`:`${Math.abs(dl)}d overdue`;dlEl.style.color=dl<14?'#F5A89A':'rgba(255,255,255,0.4)';document.getElementById('projEnd').style.color=dl<14?'#F5A89A':'#fff';}
+  const allT=state.workstreams.flatMap(w=>w.tasks);
+  const done=allT.filter(t=>t.status==='Complete').length,risk=allT.filter(t=>['risk','overdue'].includes(getHealth(t))).length;
+  const pct=allT.length?Math.round(done/allT.length*100)+'%':'0%';
+  document.getElementById('statsRow').innerHTML=[{l:'Total Tasks',v:allT.length,c:'#B0D9E8'},{l:'Complete',v:done,c:'#82B59A'},{l:'At Risk',v:risk,c:risk>0?'#C93B1A':'#82B59A'},{l:'Workstreams',v:state.workstreams.length,c:'#5FB3A8'},{l:'Overall',v:pct,c:'#B8A46E'}].map(s=>`<div><div class="stat-n" style="color:${s.c}">${s.v}</div><div class="stat-l">${s.l}</div></div>`).join('');
+  document.getElementById('todayLabel').textContent='Today: '+fmtDate(today());
+  const owners=[...new Set([...state.workstreams.map(w=>w.owner),...allT.map(t=>t.owner)].filter(Boolean))];
+  const ownerSel=document.getElementById('filterOwner'),cur=ownerSel.value;
+  ownerSel.innerHTML='<option value="All">All Owners</option>'+owners.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function setView(v){currentView=v;document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('active'));document.getElementById('vbtn-'+v).classList.add('active');render();}
+function clearFilters(){document.getElementById('filterStatus').value='All';document.getElementById('filterOwner').value='All';render();}
+
+function render(){
+  const fs=document.getElementById('filterStatus').value,fo=document.getElementById('filterOwner').value;
+  document.getElementById('clearFilters').style.display=(fs!=='All'||fo!=='All')?'inline':'none';
+  updateStats();
+  const filtered=state.workstreams.map(ws=>({...ws,tasks:ws.tasks.filter(t=>{if(fs!=='All'&&t.status!==fs) return false;if(fo!=='All'&&t.owner!==fo&&ws.owner!==fo) return false;return true;})})).filter(ws=>fs==='All'||ws.tasks.length>0||ws.status===fs);
+  if(currentView==='list') renderList(filtered); else renderTimeline();
+}
+
+function renderList(filtered){
+  const t=today();
+  let html='';
+
+  // Project links bar
+  if(state.links&&state.links.length){
+    html+=`<div class="proj-links-bar"><span class="proj-links-label">📎 Project Links</span>${renderLinkChips(state.links,'link-chip')}<button class="btn btn-surf" style="font-size:11px;padding:4px 10px;margin-left:auto" onclick="openLinksModal('project','','')">Manage</button></div>`;
+  } else {
+    html+=`<div class="proj-links-bar"><span class="proj-links-label">📎 Project Links</span><button class="btn btn-surf" style="font-size:11px;padding:4px 10px;margin-left:auto" onclick="openLinksModal('project','','')">+ Add links</button></div>`;
+  }
+
+  if(filtered.length===0){ html+=`<div class="empty"><div class="empty-icon">📋</div><div style="font-weight:500;margin-bottom:4px">No workstreams yet</div><div>Click + Workstream to get started</div></div>`; document.getElementById('content').innerHTML=html; return; }
+
+  for(const ws of filtered){
+    const wh=wsHealth(ws),whs=HEALTH[wh];
+    const wsPct=ws.tasks.length?Math.round(ws.tasks.reduce((s,t)=>s+t.pct,0)/ws.tasks.length):0;
+    const ss=STATUS[ws.status]||STATUS['Not Started'],wsDue=parseDate(ws.dueDate),dDue=wsDue?calDays(t,wsDue):null;
+    const wsLinkChips = renderLinkChips(ws.links||[],'ws-link-chip');
+
+    html+=`<div class="ws-drop-strip">
+      <div class="ws-drop-strip-inner"
+        ondragover="onWsZoneDragOver(event,'${ws.id}')"
+        ondragleave="onWsZoneDragLeave(event,'${ws.id}')"
+        ondrop="onWsZoneDrop(event,'${ws.id}')"></div>
+    </div>
+    <div class="ws-card${wh==='overdue'||wh==='risk'?' risk':wh==='warning'?' warning':''}" 
+      data-ws-id="${ws.id}">
+      <div class="ws-header">
+        <span class="drag-handle" draggable="true" title="Drag to reorder"
+          ondragstart="onWsDragStart(event,'${ws.id}')"
+          ondragend="onWsDragEnd(event)">⠿</span>
+        <button class="ws-collapse-btn" onclick="toggleCollapse('${ws.id}')">${ws.collapsed?'▶':'▼'}</button>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="ws-name">${esc(ws.name)}</span>
+            ${pill(ss.bg,ss.txt,ss.icon+' '+ws.status)}
+            ${wh!=='ok'&&wh!=='complete'?pill(whs.lbg,whs.ltxt,whs.label):''}
+          </div>
+          <div class="ws-meta">
+            <div class="progress-wrap"><div class="progress-fill" style="width:${wsPct}%;background:${whs.bar}"></div></div>
+            <span class="ws-meta-item">${wsPct}%</span>
+            ${ws.owner?`<span class="ws-meta-item">👤 ${esc(ws.owner)}</span>`:''}
+            ${wsDue?`<span class="ws-meta-item${dDue<0?' danger':''}">📅 ${fmtDate(wsDue)}</span>`:''}
+            <span class="ws-meta-item">${ws.tasks.length} task${ws.tasks.length!==1?'s':''}</span>
+          </div>
+          ${wsLinkChips?`<div class="ws-links-row">${wsLinkChips}</div>`:''}
+        </div>
+        <div class="ws-actions">
+          <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="openLinksModal('ws','${ws.id}','')">🔗</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="openAddTask('${ws.id}')">+ Task</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 8px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.55)" onclick="openEditWS('${ws.id}')">✎</button>
+          <button class="btn btn-danger" style="font-size:11px;padding:5px 8px;background:rgba(201,59,26,0.2);color:#F5A89A" onclick="deleteWS('${ws.id}')">🗑</button>
+        </div>
+      </div>`;
+
+    if(!ws.collapsed){
+      html+=`<div class="ws-body" 
+        data-ws-body="${ws.id}"
+        ondragover="onWsBodyDragOver(event,'${ws.id}')"
+        ondragleave="onWsBodyDragLeave(event)"
+        ondrop="onWsBodyDrop(event,'${ws.id}')">`;
+      if(ws.tasks.length===0) html+=`<div style="padding:18px 20px;color:var(--text-hint);font-size:13px;text-align:center">No tasks — <button onclick="openAddTask('${ws.id}')" style="background:none;border:none;color:var(--teal);cursor:pointer;font-family:inherit;font-size:13px">add one</button></div>`;
+
+      for(const task of ws.tasks){
+        const th=getHealth(task),ths=HEALTH[th];
+        const due=parseDate(task.dueDate),ms=due&&task.duration?workdaySub(due,task.duration):null;
+        const dToDue=due?calDays(t,due):null,dToMs=ms?calDays(t,ms):null;
+        const ps=PRIORITY[task.priority]||PRIORITY.Medium,tss=STATUS[task.status]||STATUS['Not Started'];
+        const taskLinkChips=renderLinkChips(task.links||[]);
+        const subtasks=task.subtasks||[];
+        const stDone=subtasks.filter(s=>s.status==='Complete').length;
+
+        html+=`<div class="task-row" 
+          data-task-id="${task.id}" data-ws-id="${ws.id}"
+          ondragover="onTaskDragOver(event,'${ws.id}','${task.id}')"
+          ondragleave="onTaskDragLeave(event)"
+          ondrop="onTaskDrop(event,'${ws.id}','${task.id}')"
+          style="background:${th==='ok'||th==='complete'?'var(--surface)':ths.bg}">
+          <div class="task-bar" style="background:${ths.bar}"></div>
+          <div class="task-body">
+            <div>
+              <div class="task-badges">
+                <span class="drag-handle-task" draggable="true" title="Drag to reorder or move to another workstream"
+                  ondragstart="onTaskDragStart(event,'${ws.id}','${task.id}')"
+                  ondragend="onTaskDragEnd(event)">⠿</span>
+                <span class="task-name${task.status==='Complete'?' complete':''}">${esc(task.name)}</span>
+                ${pill(ps.bg,ps.txt,task.priority)} ${pill(tss.bg,tss.txt,tss.icon+' '+task.status)}
+                ${th!=='ok'&&th!=='complete'?pill(ths.lbg,ths.ltxt,ths.label):''}
+                ${subtasks.length?`<span style="font-size:10px;color:var(--text-hint)">☰ ${stDone}/${subtasks.length}</span>`:''}
+              </div>
+              <div class="task-meta">
+                ${task.owner?`<span class="task-meta-item">👤 ${esc(task.owner)}</span>`:''}
+                ${due?`<span class="task-meta-item${dToDue<0?' danger':''}">📅 Due ${fmtDate(due)}${dToDue!==null?' ('+(dToDue>=0?dToDue+'d':Math.abs(dToDue)+'d ago')+')':''}</span>`:''}
+                ${ms?`<span class="task-meta-item${dToMs<0?' danger':dToMs<=2?' warn':''}">🚀 Start by ${fmtDate(ms)}${dToMs!==null?' ('+(dToMs>=0?dToMs+'d':'⚠ '+Math.abs(dToMs)+'d late')+')':''}</span>`:''}
+                ${task.duration?`<span class="task-meta-item hint">⏱ ${task.duration}d effort</span>`:''}
+                ${task.notes?`<span class="task-meta-item hint">💬 ${esc(task.notes)}</span>`:''}
+              </div>
+              <div class="task-progress"><div class="task-prog-bar"><div class="task-prog-fill" style="width:${task.pct}%;background:${ths.bar}"></div></div><span class="task-prog-label">${task.pct}%</span></div>
+            </div>
+            <div class="task-actions">
+              <select class="task-status-select" onchange="quickStatus('${ws.id}','${task.id}',this.value)">${['Not Started','In Progress','Complete','Blocked','On Hold'].map(s=>`<option${s===task.status?' selected':''}>${s}</option>`).join('')}</select>
+              <button class="btn btn-surf" style="padding:4px 7px;font-size:11px" title="Links" onclick="openLinksModal('task','${ws.id}','${task.id}')">🔗</button>
+              <button class="btn btn-surf" style="padding:4px 7px;font-size:11px" title="Add subtask" onclick="openAddSubtask('${ws.id}','${task.id}')">+ sub</button>
+              <button class="btn btn-surf" style="padding:4px 7px;font-size:11px" onclick="openEditTask('${ws.id}','${task.id}')">✎</button>
+              <button class="btn btn-danger" style="padding:4px 7px;font-size:11px" onclick="deleteTask('${ws.id}','${task.id}')">🗑</button>
+            </div>
+          </div>
+          ${taskLinkChips?`<div class="task-links-row">${taskLinkChips}</div>`:''}
+          <div class="task-comment-row">
+            <span class="task-comment-icon">💬</span>
+            <textarea class="task-comment-input" rows="1"
+              placeholder="Add a comment…"
+              onblur="saveComment('${ws.id}','${task.id}',this.value)"
+              onkeydown="if(event.key==='Escape'){this.value=this.dataset.orig;this.blur();}"
+              onfocus="this.dataset.orig=this.value"
+              oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+            >${esc(task.comment||'')}</textarea>
+          </div>
+        </div>`;
+
+        // Subtasks
+        if(subtasks.length){
+          html+=`<div class="subtask-section">`;
+          for(const st of subtasks){
+            const sth=st.status==='Complete'?'complete':st.status==='Blocked'?'risk':'ok';
+            const sths=HEALTH[sth];
+            const stss=STATUS[st.status]||STATUS['Not Started'];
+            const stLinkChips=renderLinkChips(st.links||[]);
+            html+=`<div class="subtask-row" style="background:${sth==='ok'?'transparent':sths.bg}">
+              <div class="subtask-indent"><div class="subtask-indent-line"></div></div>
+              <div class="subtask-bar" style="background:${sths.bar}"></div>
+              <div class="subtask-body">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px">
+                    <span class="subtask-name${st.status==='Complete'?' complete':''}">${esc(st.name)}</span>
+                    ${pill(stss.bg,stss.txt,stss.icon+' '+st.status)}
+                  </div>
+                  <div class="subtask-meta">
+                    ${st.owner?`<span class="subtask-meta-item">👤 ${esc(st.owner)}</span>`:''}
+                    ${st.dueDate?`<span class="subtask-meta-item${calDays(t,parseDate(st.dueDate))<0?' danger':''}">📅 ${fmtDate(parseDate(st.dueDate))}</span>`:''}
+                    ${st.notes?`<span class="subtask-meta-item">💬 ${esc(st.notes)}</span>`:''}
+                  </div>
+                  ${stLinkChips?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">${stLinkChips}</div>`:''}
+                </div>
+                <div class="subtask-actions">
+                  <select class="subtask-status-select" onchange="quickSubStatus('${ws.id}','${task.id}','${st.id}',this.value)">${['Not Started','In Progress','Complete','Blocked','On Hold'].map(s=>`<option${s===st.status?' selected':''}>${s}</option>`).join('')}</select>
+                  <button class="btn btn-surf" style="padding:3px 6px;font-size:10px" title="Links" onclick="openLinksModal('subtask','${ws.id}','${task.id}','${st.id}')">🔗</button>
+                  <button class="btn btn-surf" style="padding:3px 6px;font-size:10px" onclick="openEditSubtask('${ws.id}','${task.id}','${st.id}')">✎</button>
+                  <button class="btn btn-danger" style="padding:3px 6px;font-size:10px" onclick="deleteSubtask('${ws.id}','${task.id}','${st.id}')">🗑</button>
+                </div>
+              </div>
+            </div>`;
+          }
+          html+=`<div class="subtask-add-row"><button class="btn btn-surf" style="font-size:11px;padding:4px 10px;border:0.5px dashed var(--border-md);background:transparent;color:var(--text-hint)" onclick="openAddSubtask('${ws.id}','${task.id}')">+ Add subtask</button></div>`;
+          html+=`</div>`;
+        }
+      }
+
+      // ── Decisions ──
+      const decisions = ws.decisions||[];
+      for(const dec of decisions){
+        const decLinkChips = renderLinkChips(dec.links||[]);
+        html+=`<div class="decision-row">
+          <div class="decision-bar"></div>
+          <div class="decision-body">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                <span class="decision-icon-badge">⚖️ Decision</span>
+                <span class="decision-name">${esc(dec.name)}</span>
+              </div>
+              <div class="decision-meta">
+                ${dec.decisionMaker?`<span class="decision-meta-item">👤 ${esc(dec.decisionMaker)}</span>`:''}
+                ${dec.dateDecided?`<span class="decision-meta-item">📅 Decided ${fmtDate(parseDate(dec.dateDecided))}</span>`:''}
+                ${dec.notes?`<span class="decision-meta-item hint">💬 ${esc(dec.notes)}</span>`:''}
+              </div>
+              ${decLinkChips?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">${decLinkChips}</div>`:''}
+            </div>
+            <div class="decision-actions">
+              <button class="btn btn-surf" style="padding:4px 7px;font-size:11px" title="Links" onclick="openLinksModal('decision','${ws.id}','','','${dec.id}')">🔗</button>
+              <button class="btn btn-surf" style="padding:4px 7px;font-size:11px" onclick="openEditDecision('${ws.id}','${dec.id}')">✎</button>
+              <button class="btn btn-danger" style="padding:4px 7px;font-size:11px" onclick="deleteDecision('${ws.id}','${dec.id}')">🗑</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      html+=`<div class="task-add-row">
+        <button class="btn btn-surf" style="font-size:12px;border:0.5px dashed var(--border-md);background:transparent;color:var(--text-hint)" onclick="openAddTask('${ws.id}')">+ Add Task</button>
+        <button class="btn btn-surf" style="font-size:12px;border:0.5px dashed rgba(184,164,110,0.5);background:transparent;color:#7A6A3D" onclick="openAddDecision('${ws.id}')">⚖️ + Add Decision</button>
+      </div></div>`;
+    }
+    html+=`</div>`;
+  }
+  document.getElementById('content').innerHTML=html;
+}
+
+function renderTimeline(){
+  const t=today(),tlEnd=parseDate(state.projectEnd)||new Date(t.getTime()+120*86400000),tlTotal=Math.max(calDays(t,tlEnd),30);
+  function pct(d){return Math.min(Math.max((calDays(t,d)/tlTotal)*100,0),100);}
+  function tLeft(task){const due=parseDate(task.dueDate);if(!due)return null;return pct(task.duration?workdaySub(due,task.duration):due);}
+  function tWidth(task){const due=parseDate(task.dueDate);if(!due||!task.duration)return 1;return Math.max((calDays(workdaySub(due,task.duration),due)/tlTotal)*100,0.8);}
+  let months='';let d=new Date(t);d.setDate(1);
+  while(d<=tlEnd){const o=pct(d);if(o>=0&&o<=100)months+=`<div class="tl-month" style="left:${o}%">${d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</div>`;d=new Date(d.getFullYear(),d.getMonth()+1,1);}
+  let rows='';
+  for(const ws of state.workstreams){
+    let wsBar=ws.dueDate?`<div class="tl-ws-bar" style="left:0;width:${Math.min(pct(parseDate(ws.dueDate)),100)}%;background:var(--ink)"></div>`:'';
+    rows+=`<div class="tl-ws-row"><div class="tl-label">${esc(ws.name)}</div><div class="tl-bars">${wsBar}</div></div>`;
+    if(!ws.collapsed) for(const task of ws.tasks){
+      const th=getHealth(task),ths=HEALTH[th],l=tLeft(task),w=tWidth(task);
+      const bar=l!==null?`<div class="tl-task-bar-item" style="left:${l}%;width:${w}%;min-width:5px;background:${ths.bar};opacity:${task.status==='Complete'?0.5:0.82}" onclick="openEditTask('${ws.id}','${task.id}')" title="${esc(task.name)}"><div class="tl-task-bar-fill" style="width:${task.pct}%"></div>${w>8?`<div class="tl-task-bar-label">${esc(task.name)}</div>`:''}</div>`:'';
+      rows+=`<div class="tl-task-row"><div class="tl-task-label">${esc(task.name)}</div><div class="tl-bars">${bar}</div></div>`;
+      for(const st of task.subtasks||[]){
+        rows+=`<div class="tl-task-row" style="background:rgba(234,243,245,0.4)"><div class="tl-task-label" style="padding-left:32px;font-size:10px">↳ ${esc(st.name)}</div><div class="tl-bars"></div></div>`;
+      }
+    }
+  }
+  document.getElementById('content').innerHTML=`<div class="tl-wrap"><div class="tl-inner"><div class="tl-head"><div class="tl-name-col">Workstream / Task</div><div class="tl-axis">${months}</div></div><div class="tl-body"><div class="tl-today" style="left:calc(190px + ${pct(t)}% * (100% - 190px) / 100%)"><div class="tl-today-label">Today</div></div>${rows}</div></div></div>`;
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+async function toggleCollapse(wsId){const ws=state.workstreams.find(w=>w.id===wsId);if(ws)ws.collapsed=!ws.collapsed;await saveState();render();}
+async function quickStatus(wsId,taskId,status){const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;const t=ws.tasks.find(t=>t.id===taskId);if(!t)return;t.status=status;if(status==='Complete')t.pct=100;await saveState();render();}
+async function quickSubStatus(wsId,taskId,stId,status){const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;const t=ws.tasks.find(t=>t.id===taskId);if(!t)return;const st=t.subtasks.find(s=>s.id===stId);if(st){st.status=status;}await saveState();render();}
+async function saveComment(wsId,taskId,value){const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;const t=ws.tasks.find(t=>t.id===taskId);if(!t)return;const v=value.trim();if(v===(t.comment||''))return;t.comment=v;await saveState();}
+async function deleteWS(wsId){if(!confirm('Delete this workstream and all its tasks?'))return;state.workstreams=state.workstreams.filter(w=>w.id!==wsId);await saveState();render();}
+async function deleteTask(wsId,taskId){if(!confirm('Delete this task?'))return;const ws=state.workstreams.find(w=>w.id===wsId);if(ws)ws.tasks=ws.tasks.filter(t=>t.id!==taskId);await saveState();render();}
+async function deleteSubtask(wsId,taskId,stId){if(!confirm('Delete this subtask?'))return;const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;const t=ws.tasks.find(t=>t.id===taskId);if(t)t.subtasks=t.subtasks.filter(s=>s.id!==stId);await saveState();render();}
+
+// ── Modals ────────────────────────────────────────────────────────────────────
+function closeModal(){document.getElementById('modalMount').innerHTML='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function showModal(title,bodyHtml,footerHtml){document.getElementById('modalMount').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-header"><div class="modal-title">${title}</div><button class="modal-close" onclick="closeModal()">✕</button></div>${bodyHtml}<div class="modal-actions">${footerHtml}</div></div></div>`;}
+
+// WS modal
+function openAddWS(){openWSModal(null);}
+function openEditWS(wsId){openWSModal(state.workstreams.find(w=>w.id===wsId));}
+function openWSModal(ws){
+  const body=`
+    <div class="field"><label class="field-label">Workstream Name</label><input class="field-input" id="ws-name" value="${esc(ws?.name||'')}" placeholder="e.g. Discovery & Research"></div>
+    <div class="field"><label class="field-label">Owner</label><input class="field-input" id="ws-owner" value="${esc(ws?.owner||'')}" placeholder="Workstream lead"></div>
+    <div class="field-grid-2">
+      <div class="field"><label class="field-label">Target Due Date</label><input class="field-input" id="ws-due" type="date" value="${ws?.dueDate||''}"></div>
+      <div class="field"><label class="field-label">Status</label><select class="field-select" id="ws-status">${['Not Started','In Progress','Complete','Blocked','On Hold'].map(s=>`<option${s===(ws?.status||'Not Started')?' selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label class="field-label">Notes</label><textarea class="field-textarea" id="ws-notes">${esc(ws?.notes||'')}</textarea></div>`;
+  showModal(ws?'Edit Workstream':'New Workstream',body,`<button class="btn btn-surf" onclick="closeModal()">Cancel</button><button class="btn btn-ink" onclick="saveWS('${ws?.id||''}')">Save Workstream</button>`);
+}
+async function saveWS(wsId){
+  const data={name:document.getElementById('ws-name').value.trim(),owner:document.getElementById('ws-owner').value.trim(),dueDate:document.getElementById('ws-due').value,status:document.getElementById('ws-status').value,notes:document.getElementById('ws-notes').value.trim()};
+  if(!data.name){showToast('Please enter a workstream name');return;}
+  if(wsId){const ws=state.workstreams.find(w=>w.id===wsId);if(ws)Object.assign(ws,data);}
+  else state.workstreams.push({id:uid(),tasks:[],decisions:[],collapsed:false,links:[],...data});
+  await saveState();closeModal();render();
+}
+
+// Task modal
+function openAddTask(wsId){openTaskModal(wsId,null);}
+function openEditTask(wsId,taskId){const ws=state.workstreams.find(w=>w.id===wsId);openTaskModal(wsId,ws?.tasks.find(t=>t.id===taskId));}
+function openTaskModal(wsId,task){
+  const ms=task?.dueDate&&task?.duration?workdaySub(new Date(task.dueDate),task.duration):null;
+  const body=`
+    <div class="field"><label class="field-label">Task Name</label><input class="field-input" id="t-name" value="${esc(task?.name||'')}" placeholder="What needs to be done?"></div>
+    <div class="field"><label class="field-label">Owner</label><input class="field-input" id="t-owner" value="${esc(task?.owner||'')}" placeholder="Who is responsible?"></div>
+    <div class="field-grid-2">
+      <div class="field"><label class="field-label">Due Date</label><input class="field-input" id="t-due" type="date" value="${task?.dueDate||''}"></div>
+      <div class="field"><label class="field-label">Duration (Working Days)</label><input class="field-input" id="t-dur" type="number" min="1" value="${task?.duration||''}" placeholder="e.g. 5"></div>
+    </div>
+    <div id="msHint">${ms?`<div class="must-start-hint">🚀 Must start by: <strong>${fmtDate(ms)}</strong></div>`:''}</div>
+    <div class="field-grid-2">
+      <div class="field"><label class="field-label">Status</label><select class="field-select" id="t-status">${['Not Started','In Progress','Complete','Blocked','On Hold'].map(s=>`<option${s===(task?.status||'Not Started')?' selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label class="field-label">Priority</label><select class="field-select" id="t-priority">${['Low','Medium','High','Critical'].map(p=>`<option${p===(task?.priority||'Medium')?' selected':''}>${p}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label class="field-label">% Complete — <span id="pctVal">${task?.pct||0}%</span></label><input type="range" style="width:100%;accent-color:var(--teal)" id="t-pct" min="0" max="100" step="5" value="${task?.pct||0}" oninput="document.getElementById('pctVal').textContent=this.value+'%'"></div>
+    <div class="field"><label class="field-label">Notes</label><textarea class="field-textarea" id="t-notes" placeholder="Additional context…">${esc(task?.notes||'')}</textarea></div>`;
+  showModal(task?'Edit Task':'New Task',body,`<button class="btn btn-surf" onclick="closeModal()">Cancel</button><button class="btn btn-ink" onclick="saveTask('${wsId}','${task?.id||''}')">Save Task</button>`);
+  setTimeout(()=>{
+    function updateMS(){const due=document.getElementById('t-due').value,dur=document.getElementById('t-dur').value,ms=due&&dur?workdaySub(new Date(due),Number(dur)):null;document.getElementById('msHint').innerHTML=ms?`<div class="must-start-hint">🚀 Must start by: <strong>${fmtDate(ms)}</strong></div>`:'';};
+    document.getElementById('t-due')?.addEventListener('input',updateMS);
+    document.getElementById('t-dur')?.addEventListener('input',updateMS);
+  },50);
+}
+async function saveTask(wsId,taskId){
+  const data={name:document.getElementById('t-name').value.trim(),owner:document.getElementById('t-owner').value.trim(),dueDate:document.getElementById('t-due').value,duration:document.getElementById('t-dur').value?Number(document.getElementById('t-dur').value):null,status:document.getElementById('t-status').value,priority:document.getElementById('t-priority').value,pct:Number(document.getElementById('t-pct').value),notes:document.getElementById('t-notes').value.trim()};
+  if(!data.name){showToast('Please enter a task name');return;}
+  const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;
+  if(taskId){const t=ws.tasks.find(t=>t.id===taskId);if(t)Object.assign(t,data);}
+  else ws.tasks.push({id:uid(),links:[],comment:'',subtasks:[],...data});
+  await saveState();closeModal();render();
+}
+
+// Subtask modal
+function openAddSubtask(wsId,taskId){openSubtaskModal(wsId,taskId,null);}
+function openEditSubtask(wsId,taskId,stId){const ws=state.workstreams.find(w=>w.id===wsId);const t=ws?.tasks.find(t=>t.id===taskId);openSubtaskModal(wsId,taskId,t?.subtasks.find(s=>s.id===stId));}
+function openSubtaskModal(wsId,taskId,st){
+  const body=`
+    <div class="field"><label class="field-label">Subtask Name</label><input class="field-input" id="st-name" value="${esc(st?.name||'')}" placeholder="What needs to be done?"></div>
+    <div class="field-grid-2">
+      <div class="field"><label class="field-label">Owner</label><input class="field-input" id="st-owner" value="${esc(st?.owner||'')}" placeholder="Responsible person"></div>
+      <div class="field"><label class="field-label">Due Date</label><input class="field-input" id="st-due" type="date" value="${st?.dueDate||''}"></div>
+    </div>
+    <div class="field"><label class="field-label">Status</label><select class="field-select" id="st-status">${['Not Started','In Progress','Complete','Blocked','On Hold'].map(s=>`<option${s===(st?.status||'Not Started')?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="field"><label class="field-label">Notes</label><input class="field-input" id="st-notes" value="${esc(st?.notes||'')}" placeholder="Any context…"></div>`;
+  showModal(st?'Edit Subtask':'New Subtask',body,`<button class="btn btn-surf" onclick="closeModal()">Cancel</button><button class="btn btn-ink" onclick="saveSubtask('${wsId}','${taskId}','${st?.id||''}')">Save Subtask</button>`);
+  setTimeout(()=>document.getElementById('st-name')?.focus(),50);
+}
+async function saveSubtask(wsId,taskId,stId){
+  const data={name:document.getElementById('st-name').value.trim(),owner:document.getElementById('st-owner').value.trim(),dueDate:document.getElementById('st-due').value,status:document.getElementById('st-status').value,notes:document.getElementById('st-notes').value.trim()};
+  if(!data.name){showToast('Please enter a subtask name');return;}
+  const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;
+  const t=ws.tasks.find(t=>t.id===taskId);if(!t)return;
+  if(!t.subtasks)t.subtasks=[];
+  if(stId){const s=t.subtasks.find(s=>s.id===stId);if(s)Object.assign(s,data);}
+  else t.subtasks.push({id:uid(),links:[],...data});
+  await saveState();closeModal();render();
+}
+
+// ── Decisions ──────────────────────────────────────────────────────────────────
+function openAddDecision(wsId){openDecisionModal(wsId,null);}
+function openEditDecision(wsId,decId){const ws=state.workstreams.find(w=>w.id===wsId);openDecisionModal(wsId,ws?.decisions.find(d=>d.id===decId));}
+function openDecisionModal(wsId,dec){
+  const body=`
+    <div class="field"><label class="field-label">Decision</label><input class="field-input" id="d-name" value="${esc(dec?.name||'')}" placeholder="What was decided?"></div>
+    <div class="field-grid-2">
+      <div class="field"><label class="field-label">Decision Maker</label><input class="field-input" id="d-maker" value="${esc(dec?.decisionMaker||'')}" placeholder="Who made the call?"></div>
+      <div class="field"><label class="field-label">Date Decided</label><input class="field-input" id="d-date" type="date" value="${dec?.dateDecided||''}"></div>
+    </div>
+    <div class="field"><label class="field-label">Notes</label><textarea class="field-textarea" id="d-notes" placeholder="Context or rationale…">${esc(dec?.notes||'')}</textarea></div>`;
+  showModal(dec?'Edit Decision':'New Decision',body,`<button class="btn btn-surf" onclick="closeModal()">Cancel</button><button class="btn btn-ink" onclick="saveDecision('${wsId}','${dec?.id||''}')">Save Decision</button>`);
+  setTimeout(()=>document.getElementById('d-name')?.focus(),50);
+}
+async function saveDecision(wsId,decId){
+  const data={name:document.getElementById('d-name').value.trim(),decisionMaker:document.getElementById('d-maker').value.trim(),dateDecided:document.getElementById('d-date').value,notes:document.getElementById('d-notes').value.trim()};
+  if(!data.name){showToast('Please enter a decision name');return;}
+  const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;
+  if(!ws.decisions)ws.decisions=[];
+  if(decId){const d=ws.decisions.find(d=>d.id===decId);if(d)Object.assign(d,data);}
+  else ws.decisions.push({id:uid(),links:[],...data});
+  await saveState();closeModal();render();
+}
+async function deleteDecision(wsId,decId){
+  if(!confirm('Delete this decision?'))return;
+  const ws=state.workstreams.find(w=>w.id===wsId);if(!ws)return;
+  ws.decisions=(ws.decisions||[]).filter(d=>d.id!==decId);
+  await saveState();render();
+}
+
+// ── Links modal ───────────────────────────────────────────────────────────────
+// scope: 'project' | 'ws' | 'task' | 'subtask' | 'decision'
+function openLinksModal(scope,wsId,taskId,stId,decId){
+  let links, title;
+  if(scope==='project'){links=state.links||[];title='Project Links';}
+  else if(scope==='ws'){const ws=state.workstreams.find(w=>w.id===wsId);links=ws?.links||[];title=`Links — ${ws?.name||'Workstream'}`;}
+  else if(scope==='task'){const ws=state.workstreams.find(w=>w.id===wsId);const t=ws?.tasks.find(t=>t.id===taskId);links=t?.links||[];title=`Links — ${t?.name||'Task'}`;}
+  else if(scope==='decision'){const ws=state.workstreams.find(w=>w.id===wsId);const dec=ws?.decisions.find(d=>d.id===decId);links=dec?.links||[];title=`Links — ${dec?.name||'Decision'}`;}
+  else{const ws=state.workstreams.find(w=>w.id===wsId);const t=ws?.tasks.find(t=>t.id===taskId);const st=t?.subtasks.find(s=>s.id===stId);links=st?.links||[];title=`Links — ${st?.name||'Subtask'}`;}
+
+  document.getElementById('modalMount').innerHTML=`
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">🔗 ${esc(title)}</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div id="links-body">${buildLinksBody(scope,wsId,taskId,stId,decId,links)}</div>
+        <div class="modal-actions"><button class="btn btn-surf" onclick="closeModal()">Done</button></div>
+      </div>
+    </div>`;
+  setTimeout(()=>document.getElementById('l-label')?.focus(),50);
+}
+
+function getLinksRef(scope,wsId,taskId,stId,decId){
+  if(scope==='project') return state.links||(state.links=[]);
+  const ws=state.workstreams.find(w=>w.id===wsId);
+  if(scope==='ws') return ws.links||(ws.links=[]);
+  if(scope==='decision'){ const dec=ws.decisions.find(d=>d.id===decId); return dec.links||(dec.links=[]); }
+  const t=ws.tasks.find(t=>t.id===taskId);
+  if(scope==='task') return t.links||(t.links=[]);
+  const st=t.subtasks.find(s=>s.id===stId);
+  return st.links||(st.links=[]);
+}
+
+function addLink(scope,wsId,taskId,stId,decId){
+  const label=document.getElementById('l-label').value.trim();
+  const url=document.getElementById('l-url').value.trim();
+  if(!url){showToast('Please enter a URL');return;}
+  const links=getLinksRef(scope,wsId,taskId,stId,decId);
+  links.push({label:label||url,url});
+  await saveState();
+  document.getElementById('links-body').innerHTML=buildLinksBody(scope,wsId,taskId,stId,decId,links);
+  setTimeout(()=>document.getElementById('l-label')?.focus(),50);
+}
+
+function removeLink(scope,wsId,taskId,stId,decId,idx){
+  const links=getLinksRef(scope,wsId,taskId,stId,decId);
+  links.splice(idx,1);
+  await saveState();
+  document.getElementById('links-body').innerHTML=buildLinksBody(scope,wsId,taskId,stId,decId,links);
+}
+
+function buildLinksBody(scope,wsId,taskId,stId,decId,links){
+  const items=links.map((l,i)=>`
+    <div class="link-item">
+      <span class="link-chip-icon">🔗</span>
+      <span class="link-item-label" title="${esc(l.label)}">${esc(l.label||'Untitled')}</span>
+      <a href="${esc(ensureUrl(l.url))}" target="_blank" class="link-item-url" title="${esc(l.url)}">${esc(l.url)}</a>
+      <button class="btn btn-danger" style="padding:3px 7px;font-size:11px;flex-shrink:0" onclick="removeLink('${scope}','${wsId}','${taskId||''}','${stId||''}','${decId||''}',${i})">✕</button>
+    </div>`).join('');
+  return `
+    <div class="links-section">
+      <div class="links-section-header"><span>Links (${links.length})</span></div>
+      ${items||'<div style="padding:12px 16px;font-size:12px;color:var(--text-hint)">No links yet</div>'}
+      <div class="add-link-row">
+        <input class="link-input" id="l-label" placeholder="Label (e.g. Brief doc)" style="flex:1.2">
+        <input class="link-input" id="l-url" placeholder="URL" style="flex:2">
+        <button class="btn btn-ink" style="font-size:11px;padding:5px 12px;flex-shrink:0" onclick="addLink('${scope}','${wsId}','${taskId||''}','${stId||''}','${decId||''}')">Add</button>
+      </div>
+    </div>`;
+}
+
+// ── Sync ──────────────────────────────────────────────────────────────────────
+function openSync(){
+  const body=`<div class="sync-info"><strong>Export:</strong> Click "Load Export" → Copy → paste into cell A4 of the "JSON Sync" sheet in Excel.<br><strong>Import:</strong> Copy JSON from A4 → paste below → Import.</div><div class="field"><label class="field-label">JSON Data</label><textarea class="field-textarea" id="sync-json" style="min-height:160px;font-family:monospace;font-size:11px" placeholder="Paste JSON to import…"></textarea></div><div id="sync-err"></div>`;
+  showModal('⇄ Sync with Excel',body,`<button class="btn btn-surf" onclick="loadExport()">📤 Load Export</button><button class="btn btn-surf" onclick="copyJSON()">📋 Copy</button><button class="btn btn-ink" onclick="importJSON()">📥 Import</button>`);
+}
+function loadExport(){document.getElementById('sync-json').value=JSON.stringify(state,null,2);}
+function copyJSON(){navigator.clipboard.writeText(document.getElementById('sync-json').value).then(()=>showToast('Copied!')).catch(()=>showToast('Copy failed'));}
+async function importJSON(){try{const p=JSON.parse(document.getElementById('sync-json').value);if(!p.workstreams||!p.projectName)throw new Error();state=p;await saveState();closeModal();render();showToast('Data imported');}catch{document.getElementById('sync-err').innerHTML=`<div class="import-err">Invalid JSON — paste valid exported data.</div>`;}}
+
+// ── Drag & Drop Engine ────────────────────────────────────────────────────────
+let dragState = null;
+
+// ── Workstream reorder ─────────────────────────────────────────────────────────
+// Drag starts from the ⠿ handle span (which is draggable, not the whole card)
+function onWsDragStart(e, wsId){
+  dragState = { type:'ws', wsId };
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', 'ws:'+wsId);
+  // Highlight the card being dragged
+  setTimeout(()=>{
+    document.querySelector(`[data-ws-id="${wsId}"]`)?.classList.add('dragging');
+  }, 0);
+}
+
+function onWsDragEnd(e){
+  document.querySelectorAll('.ws-card').forEach(el=>
+    el.classList.remove('dragging','drag-over-top','drag-over-bottom'));
+  dragState = null;
+}
+
+// Drop zones: each ws-card's header has a transparent drop overlay
+// We attach dragover/drop to the whole content area via a dedicated drop strip
+function wsDropZone(wsId){
+  // Returns HTML for an invisible drop zone strip overlaid on the ws-card
+  return `
+    <div class="ws-drop-zone"
+      data-drop-ws="${wsId}"
+      ondragover="onWsZoneDragOver(event,'${wsId}')"
+      ondragleave="onWsZoneDragLeave(event,'${wsId}')"
+      ondrop="onWsZoneDrop(event,'${wsId}')"></div>`;
+}
+
+function onWsZoneDragOver(e, targetWsId){
+  if(!dragState || dragState.type !== 'ws' || dragState.wsId === targetWsId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const card = document.querySelector(`[data-ws-id="${targetWsId}"]`);
+  if(!card) return;
+  card.classList.remove('drag-over-top','drag-over-bottom');
+  const rect = card.getBoundingClientRect();
+  card.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drag-over-top' : 'drag-over-bottom');
+}
+
+function onWsZoneDragLeave(e, targetWsId){
+  if(e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+  document.querySelector(`[data-ws-id="${targetWsId}"]`)
+    ?.classList.remove('drag-over-top','drag-over-bottom');
+}
+
+function onWsZoneDrop(e, targetWsId){
+  e.preventDefault();
+  if(!dragState || dragState.type !== 'ws' || dragState.wsId === targetWsId) return;
+  const card = document.querySelector(`[data-ws-id="${targetWsId}"]`);
+  const rect = card?.getBoundingClientRect();
+  const before = rect ? e.clientY < rect.top + rect.height / 2 : false;
+  const wss = [...state.workstreams];
+  const fi = wss.findIndex(w=>w.id===dragState.wsId);
+  const [moved] = wss.splice(fi, 1);
+  const ti = wss.findIndex(w=>w.id===targetWsId);
+  wss.splice(before ? ti : ti + 1, 0, moved);
+  state.workstreams = wss;
+  await saveState(); render();
+}
+
+// ── Task reorder / move ────────────────────────────────────────────────────────
+function onTaskDragStart(e, wsId, taskId){
+  dragState = { type:'task', wsId, taskId };
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', 'task:'+wsId+':'+taskId);
+  e.stopPropagation(); // don't bubble to ws-card
+  setTimeout(()=>{
+    document.querySelector(`[data-task-id="${taskId}"]`)?.classList.add('dragging');
+  }, 0);
+}
+
+function onTaskDragEnd(e){
+  document.querySelectorAll('.task-row').forEach(el=>
+    el.classList.remove('dragging','drag-over-top','drag-over-bottom'));
+  document.querySelectorAll('[data-ws-body]').forEach(el=>
+    el.classList.remove('drag-over-empty'));
+  dragState = null;
+}
+
+function onTaskDragOver(e, wsId, taskId){
+  if(!dragState || dragState.type !== 'task') return;
+  if(dragState.wsId === wsId && dragState.taskId === taskId) return;
+  e.preventDefault(); e.stopPropagation();
+  e.dataTransfer.dropEffect = 'move';
+  // Clear all indicators then set on this row
+  document.querySelectorAll('.task-row').forEach(el=>
+    el.classList.remove('drag-over-top','drag-over-bottom'));
+  document.querySelectorAll('[data-ws-body]').forEach(el=>
+    el.classList.remove('drag-over-empty'));
+  const row = document.querySelector(`[data-task-id="${taskId}"]`);
+  if(!row) return;
+  const rect = row.getBoundingClientRect();
+  row.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drag-over-top' : 'drag-over-bottom');
+}
+
+function onTaskDragLeave(e){
+  if(e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+  e.currentTarget.classList.remove('drag-over-top','drag-over-bottom');
+}
+
+function onTaskDrop(e, targetWsId, targetTaskId){
+  e.preventDefault(); e.stopPropagation();
+  if(!dragState || dragState.type !== 'task') return;
+  if(dragState.wsId === targetWsId && dragState.taskId === targetTaskId) return;
+  const row = document.querySelector(`[data-task-id="${targetTaskId}"]`);
+  const rect = row?.getBoundingClientRect();
+  const before = rect ? e.clientY < rect.top + rect.height / 2 : false;
+  _moveTask(dragState.wsId, dragState.taskId, targetWsId, targetTaskId, before);
+}
+
+// Drop onto empty ws body (or the padding area below last task)
+function onWsBodyDragOver(e, wsId){
+  if(!dragState || dragState.type !== 'task') return;
+  e.preventDefault(); e.stopPropagation();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('[data-ws-body]').forEach(el=>
+    el.classList.remove('drag-over-empty'));
+  document.querySelector(`[data-ws-body="${wsId}"]`)
+    ?.classList.add('drag-over-empty');
+}
+
+function onWsBodyDragLeave(e){
+  if(e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+  e.currentTarget.classList.remove('drag-over-empty');
+}
+
+function onWsBodyDrop(e, targetWsId){
+  e.preventDefault(); e.stopPropagation();
+  if(!dragState || dragState.type !== 'task') return;
+  document.querySelectorAll('[data-ws-body]').forEach(el=>
+    el.classList.remove('drag-over-empty'));
+  _moveTask(dragState.wsId, dragState.taskId, targetWsId, null, false);
+}
+
+async function _moveTask(fromWsId, taskId, toWsId, targetTaskId, before){
+  const fromWs = state.workstreams.find(w=>w.id===fromWsId);
+  const toWs   = state.workstreams.find(w=>w.id===toWsId);
+  if(!fromWs || !toWs) return;
+  const fi = fromWs.tasks.findIndex(t=>t.id===taskId);
+  if(fi < 0) return;
+  const [task] = fromWs.tasks.splice(fi, 1);
+  if(!targetTaskId){
+    toWs.tasks.push(task);
+  } else {
+    const ti = toWs.tasks.findIndex(t=>t.id===targetTaskId);
+    toWs.tasks.splice(before ? ti : ti + 1, 0, task);
+  }
+  await saveState(); render();
+  if(fromWsId !== toWsId) showToast(`Moved to "${toWs.name}"`);
+}
+
+let toastTimer;
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);}
+
+// ── Boot (after all functions defined) ───────────────────────────────────────
+if(sessionStorage.getItem('jing_auth')==='1'){
+  document.getElementById('appLoadScreen').style.display='flex';
+  loadAndInit();
+} else {
+  document.getElementById('passwordScreen').style.display='flex';
+  setTimeout(()=>document.getElementById('pwInput')?.focus(),100);
+}
+</script>
+</body>
+</html>

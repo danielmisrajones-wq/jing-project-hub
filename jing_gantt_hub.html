@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JING · Project Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:      #162040;
+  --forest:   #1B4332;
+  --teal:     #1F7A6E;
+  --mist:     #5FB3A8;
+  --sky:      #B0D9E8;
+  --coral:    #C93B1A;
+  --sage:     #82B59A;
+  --gold:     #B8A46E;
+  --bg:       #EAF3F5;
+  --surface:  #FFFFFF;
+  --surf2:    #DCECef;
+  --border:   rgba(22,32,64,0.09);
+  --border-md:rgba(22,32,64,0.18);
+  --text-pri: #0E1A2B;
+  --text-sec: #2E5062;
+  --text-hint:#6B8FA0;
+  --r-sm: 6px; --r-md: 9px; --r-lg: 13px;
+  --font: 'Inter', system-ui, sans-serif;
+}
+body { font-family: var(--font); background: var(--bg); color: var(--text-pri); font-size: 14px; line-height: 1.5; min-height: 100vh; }
+
+/* ── Header ── */
+.header { background: linear-gradient(135deg, var(--ink) 0%, #1B3A50 55%, var(--forest) 100%); border-radius: 0 0 var(--r-lg) var(--r-lg); padding: 16px 28px 14px; box-shadow: 0 2px 12px rgba(22,32,64,0.22); }
+.header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.12); margin: 0 4px; }
+.wordmark { font-size: 10px; color: rgba(255,255,255,0.45); letter-spacing: .18em; text-transform: uppercase; }
+.sub { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: .12em; text-transform: uppercase; margin-top: 1px; }
+.hub-title { font-size: 18px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+.stats-strip { display: flex; gap: 22px; margin-top: 14px; flex-wrap: wrap; }
+.stat-n { font-size: 18px; font-weight: 600; line-height: 1; }
+.stat-l { font-size: 9px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 2px; background: rgba(255,255,255,0.08); border-radius: var(--r-sm); padding: 3px; margin-top: 14px; width: fit-content; }
+.tab { padding: 5px 16px; font-size: 12px; font-weight: 500; border: none; background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; border-radius: 4px; font-family: var(--font); transition: all .15s; }
+.tab.active { background: rgba(255,255,255,0.15); color: #fff; }
+
+/* ── Buttons ── */
+.btn { border: none; border-radius: var(--r-md); cursor: pointer; font-size: 13px; font-weight: 500; padding: 8px 18px; font-family: var(--font); transition: opacity .15s; }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-teal:hover { opacity: .85; }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink:hover { opacity: .85; }
+.btn-surf { background: var(--surf2); color: var(--text-sec); }
+.btn-surf:hover { opacity: .8; }
+.btn-danger { background: #FAEAE6; color: #A33018; }
+.btn-sm { font-size: 11px; padding: 5px 10px; border-radius: var(--r-sm); }
+
+/* ── Layout ── */
+.content { padding: 24px 28px; max-width: 1280px; margin: 0 auto; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text-sec); }
+
+/* ── Grid ── */
+.proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+
+/* ── Project card ── */
+.proj-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: 18px; cursor: pointer; transition: border-color .15s, box-shadow .15s; position: relative; display: flex; flex-direction: column; }
+.proj-card:hover { border-color: var(--mist); box-shadow: 0 2px 12px rgba(22,32,64,0.09); }
+.proj-card.off-track { border-color: rgba(201,59,26,0.25); }
+.proj-card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+
+.proj-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; margin-top: 6px; }
+.proj-name { font-size: 15px; font-weight: 600; color: var(--text-pri); flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
+.proj-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.proj-actions { display: flex; gap: 5px; opacity: 0; transition: opacity .15s; flex-shrink: 0; margin-left: 8px; }
+.proj-card:hover .proj-actions { opacity: 1; }
+
+/* Tier + track badges — exact classes from workspace */
+.proj-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+.proj-tier { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.tier-must       { background: #FAEAE6; color: #A33018; }
+.tier-strategic  { background: #EEEDFE; color: #3C3489; }
+.tier-simple     { background: #D6EEE9; color: #1E4D3A; }
+.tier-low        { background: var(--surf2); color: var(--text-sec); border: 0.5px solid var(--border); }
+.proj-track { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.track-on  { background: #D6EEE9; color: #1E4D3A; }
+.track-off { background: #FAEAE6; color: #A33018; }
+
+/* Stage progress bar — exact from workspace */
+.proj-stage-wrap { margin-bottom: 12px; }
+.proj-stage-label { font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--text-hint); margin-bottom: 5px; }
+.proj-stage-bar { display: flex; gap: 3px; }
+.stage-pip { flex: 1; height: 3px; border-radius: 2px; background: var(--border); }
+.stage-pip.active { background: var(--teal); }
+.stage-pip.done   { background: var(--ink); }
+.stage-name { font-size: 11px; color: var(--teal); font-weight: 500; margin-top: 4px; }
+
+/* Meta grid */
+.proj-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-bottom: 12px; }
+.proj-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.proj-meta-label { font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--text-hint); }
+.proj-meta-val { font-size: 12px; color: var(--text-pri); font-weight: 500; }
+.proj-meta-val.muted { color: var(--text-sec); font-weight: 400; font-style: italic; }
+.proj-meta-val.danger { color: var(--coral); }
+
+/* Progress */
+.proj-progress-wrap { margin-bottom: 12px; }
+.proj-progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.proj-progress-txt { font-size: 11px; color: var(--text-sec); }
+.proj-progress-pct { font-size: 12px; font-weight: 600; color: var(--teal); }
+.proj-progress-bar { height: 3px; background: var(--surf2); border-radius: 2px; overflow: hidden; }
+.proj-progress-fill { height: 100%; border-radius: 2px; transition: width .4s; }
+
+/* Footer */
+.proj-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 0.5px solid var(--border); margin-top: auto; }
+.proj-count-item { font-size: 11px; color: var(--text-sec); display: flex; align-items: center; gap: 4px; }
+
+/* Add card */
+.proj-add { border: 0.5px dashed var(--border-md); border-radius: var(--r-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-hint); font-size: 13px; cursor: pointer; min-height: 200px; transition: border-color .15s, color .15s; background: transparent; font-family: var(--font); }
+.proj-add:hover { border-color: var(--mist); color: var(--teal); }
+.proj-add-icon { font-size: 28px; line-height: 1; }
+
+/* ── Links ── */
+.proj-links-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-top: 10px; border-top: 0.5px solid var(--border); margin-top: 4px; }
+.proj-link-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surf2); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--text-sec); text-decoration: none; transition: background .15s; }
+.proj-link-chip:hover { background: var(--sky); color: var(--ink); }
+.link-item { display: flex; gap: 6px; padding: 7px 12px; border-top: 0.5px solid var(--border); align-items: center; }
+.link-item-label { flex: 1.2; font-size: 12px; color: var(--text-pri); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-item-url { flex: 2; font-size: 11px; color: var(--teal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.add-link-row { display: flex; gap: 6px; padding: 7px 12px; border-top: 0.5px dashed var(--border); align-items: center; }
+.link-input { flex: 1; padding: 5px 8px; border: 0.5px solid var(--border-md); border-radius: var(--r-sm); font-size: 12px; color: var(--text-pri); background: var(--bg); outline: none; font-family: var(--font); }
+.link-input:focus { outline: 2px solid var(--mist); outline-offset: 1px; }
+.links-section { border: 0.5px solid var(--border-md); border-radius: var(--r-md); overflow: hidden; margin-bottom: 6px; }
+.links-section-header { background: var(--surf2); padding: 7px 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text-sec); }
+.ideas-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 32px; }
+.ideas-header { padding: 14px 18px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surf2); }
+.ideas-header-title { font-size: 12px; font-weight: 600; color: var(--text-sec); text-transform: uppercase; letter-spacing: .06em; }
+.idea-row { display: grid; grid-template-columns: 1fr auto; align-items: start; border-bottom: 0.5px solid var(--bg); padding: 12px 18px; gap: 12px; transition: background .1s; }
+.idea-row:last-child { border-bottom: none; }
+.idea-row:hover { background: var(--bg); }
+.idea-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.idea-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.idea-name { font-size: 13px; font-weight: 600; color: var(--text-pri); }
+.idea-desc { font-size: 12px; color: var(--text-sec); line-height: 1.5; }
+.idea-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 3px; }
+.idea-meta-item { font-size: 11px; color: var(--text-hint); }
+.idea-meta-item.overdue { color: var(--coral); }
+.idea-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; padding-top: 2px; }
+.ideas-empty { padding: 36px 18px; text-align: center; color: var(--text-hint); font-size: 13px; }
+.ideas-empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+
+/* ── Category badge ── */
+.cat-npd      { background: #EEEDFE; color: #3C3489; }
+.cat-delivery { background: #D6EEE9; color: #1E4D3A; }
+.cat-missing  { background: #FEF9C3; color: #854D0E; }
+
+/* ── Filter bar ── */
+.filter-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.filter-bar-label { font-size: 11px; color: var(--text-sec); font-weight: 500; white-space: nowrap; }
+.filter-pill { border: 0.5px solid var(--border-md); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 500; background: var(--surface); color: var(--text-sec); cursor: pointer; font-family: var(--font); transition: all .15s; }
+.filter-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.filter-pill:hover:not(.active) { border-color: var(--mist); color: var(--teal); }
+
+/* ── Category section ── */
+.cat-section { margin-bottom: 28px; }
+.cat-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--text-sec); margin-bottom: 12px; padding-bottom: 7px; border-bottom: 1.5px solid var(--border-md); display: flex; align-items: center; gap: 8px; }
+.cat-section-count { font-size: 11px; font-weight: 400; color: var(--text-hint); }
+
+/* ── Gate board ── */
+.gate-board { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; align-items: start; }
+.gate-col { background: var(--surf2); border-radius: var(--r-lg); overflow: hidden; min-width: 0; }
+.gate-col-header { padding: 10px 14px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+.gate-col-title { font-size: 12px; font-weight: 600; color: #fff; }
+.gate-col-count { font-size: 11px; color: rgba(255,255,255,0.45); }
+.gate-card { background: var(--surface); margin: 8px; border-radius: var(--r-md); padding: 11px 12px; border: 0.5px solid var(--border); cursor: pointer; transition: box-shadow .15s; border-left-width: 3px; border-left-style: solid; }
+.gate-card:hover { box-shadow: 0 2px 8px rgba(22,32,64,0.1); }
+.gate-card.off-track { border-left-color: var(--coral); }
+.gate-card.on-track  { border-left-color: var(--teal); }
+.gate-card-name { font-size: 12px; font-weight: 600; color: var(--text-pri); margin-bottom: 5px; }
+.gate-card-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; }
+.gate-badge { font-size: 9px; font-weight: 500; padding: 1px 6px; border-radius: 20px; white-space: nowrap; }
+.gate-card-meta { font-size: 10px; color: var(--text-hint); display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.gate-prog-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.gate-prog-fill { height: 100%; border-radius: 2px; }
+.gate-empty { padding: 14px 12px; text-align: center; font-size: 11px; color: var(--text-hint); font-style: italic; }
+/* Description */
+.proj-desc { font-size: 12px; color: var(--text-sec); line-height: 1.5; margin-bottom: 10px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Modal */
+.modal-bg { position: fixed; inset: 0; background: rgba(14,26,43,0.55); z-index: 100; display: flex; align-items: center; justify-content: center; }
+.modal { background: var(--surface); border-radius: var(--r-lg); padding: 26px; min-width: 440px; max-width: 560px; width: 90%; max-height: 92vh; overflow-y: auto; box-shadow: 0 12px 40px rgba(22,32,64,0.22); border: 0.5px solid var(--border-md); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 14px; font-weight: 600; color: var(--text-pri); }
+.modal-close { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-hint); line-height: 1; }
+.divider { height: 0.5px; background: var(--border); margin: 16px 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { margin-bottom: 13px; }
+.form-label { display: block; font-size: 10px; font-weight: 500; color: var(--text-sec); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .07em; }
+.form-input, .form-select, .form-textarea { width: 100%; padding: 7px 10px; border: 0.5px solid var(--border-md); border-radius: var(--r-sm); font-size: 13px; color: var(--text-pri); outline: none; font-family: var(--font); background: var(--bg); }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: 2px solid var(--mist); outline-offset: 1px; }
+.form-textarea { resize: vertical; min-height: 52px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.color-swatches { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 5px; }
+.copt { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border-color .15s; }
+.copt.selected { border-color: var(--text-pri) !important; }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 20px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; z-index: 300; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Password screen — hidden by default, shown by boot script -->
+<div id="passwordScreen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#162040,#1B4332);z-index:9000;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;padding:36px 40px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px">
+      <rect width="40" height="40" rx="3" fill="#162040"/>
+      <text x="3.5" y="17" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="white">JI</text>
+      <line x1="9" y1="36.5" x2="32" y2="3.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="18.5" y="36" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="white">NG</text>
+    </svg>
+    <div style="font-family:'Georgia',serif;font-size:18px;font-weight:700;color:#162040;margin-bottom:4px">JING Workspace</div>
+    <div style="font-size:12px;color:#6B8FA0;margin-bottom:24px">Project Hub</div>
+    <input id="pwInput" type="password" placeholder="Enter password"
+      style="width:100%;padding:10px 14px;border:1.5px solid rgba(22,32,64,0.18);border-radius:8px;font-size:14px;font-family:inherit;outline:none;margin-bottom:10px"
+      onkeydown="if(event.key==='Enter')checkPassword()">
+    <div id="pwError" style="font-size:12px;color:#C93B1A;min-height:16px;margin-bottom:10px"></div>
+    <button onclick="checkPassword()" style="width:100%;padding:11px;background:#162040;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Sign in</button>
+  </div>
+</div>
+
+<!-- Loading screen — hidden by default -->
+<div id="appLoadScreen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#162040,#1B4332);z-index:8000;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="40" height="40" rx="3" fill="white"/>
+    <text x="3.5" y="17" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">JI</text>
+    <line x1="9" y1="36.5" x2="32" y2="3.5" stroke="#0E1A2B" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="18.5" y="36" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">NG</text>
+  </svg>
+  <div id="loadMsg" style="color:rgba(255,255,255,0.7);font-size:13px;font-family:'Inter',sans-serif">Connecting…</div>
+</div>
+
+<!-- Sync indicator -->
+<div id="syncDot" style="display:none;position:fixed;top:12px;right:16px;z-index:200;align-items:center;gap:5px;background:rgba(22,32,64,0.7);padding:4px 10px;border-radius:20px">
+  <div id="syncDotInner" style="width:7px;height:7px;border-radius:50%;background:#82B59A"></div>
+  <span id="syncMsg" style="font-size:10px;color:rgba(255,255,255,0.7);font-family:'Inter',sans-serif">Synced</span>
+</div>
+
+<div id="appBody" style="display:none">
+<div class="header">
+  <div class="header-top">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <rect width="40" height="40" rx="3" fill="white"/>
+        <text x="3.5" y="17" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">JI</text>
+        <line x1="9" y1="36.5" x2="32" y2="3.5" stroke="#0E1A2B" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="18.5" y="36" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="700" fill="#0E1A2B">NG</text>
+      </svg>
+      <div>
+        <div class="wordmark">Workspace</div>
+        <div class="sub">Project Hub</div>
+      </div>
+      <div class="brand-divider"></div>
+      <span class="hub-title">Projects</span>
+    </div>
+    <button class="btn btn-teal" onclick="openNewProject()">+ New Project</button>
+  </div>
+  <div class="stats-strip" id="statsStrip"></div>
+  <div class="tabs">
+    <button class="tab active" id="tab-projects" onclick="setTab('projects')">Projects</button>
+    <button class="tab" id="tab-gates" onclick="setTab('gates')">Stage Gates</button>
+    <button class="tab" id="tab-ideas" onclick="setTab('ideas')">💡 Ideas</button>
+  </div>
+</div>
+
+<div class="content">
+  <!-- Projects tab -->
+  <div id="view-projects">
+    <div class="filter-bar">
+      <span class="filter-bar-label">Category</span>
+      <button class="filter-pill active" id="fp-all"      onclick="setFilter('all')">All</button>
+      <button class="filter-pill"        id="fp-npd"      onclick="setFilter('NPD')">NPD</button>
+      <button class="filter-pill"        id="fp-delivery" onclick="setFilter('Business Delivery')">Business Delivery</button>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <span class="section-title" id="projCount"></span>
+        <span style="font-size:11px;color:var(--text-hint)" id="todayLabel"></span>
+      </div>
+    </div>
+    <div id="projGrid"></div>
+  </div>
+
+  <!-- Gate board tab -->
+  <div id="view-gates" style="display:none">
+    <div class="filter-bar">
+      <span class="filter-bar-label">Category</span>
+      <button class="filter-pill active" id="gp-all"      onclick="setGateFilter('all')">All</button>
+      <button class="filter-pill"        id="gp-npd"      onclick="setGateFilter('NPD')">NPD</button>
+      <button class="filter-pill"        id="gp-delivery" onclick="setGateFilter('Business Delivery')">Business Delivery</button>
+    </div>
+
+    <!-- NPD Gate Process diagram -->
+    <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:24px 28px;margin-bottom:22px;overflow-x:auto">
+      <div style="font-family:'Georgia',serif;font-size:22px;font-weight:700;color:var(--text-pri);letter-spacing:-0.01em;margin-bottom:22px">NPD GATE PROCESS</div>
+      <div style="min-width:760px">
+
+        <!-- Row labels + columns -->
+        <div style="display:grid;grid-template-columns:64px 1fr 1fr 1fr 1fr;gap:0 14px">
+
+          <!-- GATE row -->
+          <div style="display:contents">
+            <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:10px">
+              <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-hint);writing-mode:vertical-rl;transform:rotate(180deg)">GATE</span>
+            </div>
+            <!-- Brief -->
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0">
+              <div style="font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-hint);margin-bottom:5px;text-align:center;width:100%">TEAM RESOURCES<br>+ SAMPLE COST</div>
+              <div style="position:relative;width:100%">
+                <svg viewBox="0 0 180 80" style="width:100%;display:block">
+                  <polygon points="0,0 150,0 180,40 150,80 0,80" fill="rgb(222,211,192)"/>
+                  <text x="22" y="47" font-family="Georgia,serif" font-size="20" font-weight="700" fill="white" letter-spacing="1">BRIEF</text>
+                  <text x="148" y="22" font-size="18" fill="#1A1A2E">🔒</text>
+                </svg>
+              </div>
+            </div>
+            <!-- Solution -->
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0">
+              <div style="font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-hint);margin-bottom:5px;text-align:center;width:100%">DEVELOPMENT COST<br>+ TIMELINE</div>
+              <div style="position:relative;width:100%">
+                <svg viewBox="0 0 180 80" style="width:100%;display:block">
+                  <polygon points="0,0 150,0 180,40 150,80 0,80" fill="rgb(210,196,162)"/>
+                  <text x="10" y="47" font-family="Georgia,serif" font-size="18" font-weight="700" fill="white" letter-spacing="1">SOLUTION</text>
+                  <text x="148" y="22" font-size="18" fill="#1A1A2E">🔒</text>
+                </svg>
+              </div>
+            </div>
+            <!-- Production -->
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0">
+              <div style="font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-hint);margin-bottom:5px;text-align:center;width:100%">EST. PRODUCTION COST<br>+ TARGET PRODUCT SPECS</div>
+              <div style="position:relative;width:100%">
+                <svg viewBox="0 0 180 80" style="width:100%;display:block">
+                  <polygon points="0,0 150,0 180,40 150,80 0,80" fill="rgb(196,180,139)"/>
+                  <text x="6" y="47" font-family="Georgia,serif" font-size="16" font-weight="700" fill="white" letter-spacing="1">PRODUCTION</text>
+                  <text x="148" y="22" font-size="18" fill="#1A1A2E">🔒</text>
+                </svg>
+              </div>
+            </div>
+            <!-- Launch -->
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0">
+              <div style="font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-hint);margin-bottom:5px;text-align:center;width:100%">ACTUAL COST<br>+ ACTUAL PRODUCT SPECS</div>
+              <div style="position:relative;width:100%">
+                <svg viewBox="0 0 180 80" style="width:100%;display:block">
+                  <polygon points="0,0 150,0 180,40 150,80 0,80" fill="#B8A46E"/>
+                  <text x="16" y="47" font-family="Georgia,serif" font-size="20" font-weight="700" fill="white" letter-spacing="1">LAUNCH</text>
+                  <text x="148" y="22" font-size="18" fill="#1A1A2E">🔒</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- PURPOSE row -->
+          <div style="display:contents">
+            <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:10px;padding-top:8px">
+              <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-hint);writing-mode:vertical-rl;transform:rotate(180deg)">PURPOSE</span>
+            </div>
+            <div style="background:rgb(222,211,192);border-radius:4px;padding:14px 12px;margin-top:8px">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--ink);opacity:1">ASSESS &amp; PRIORITIZE<br>OPPORTUNITIES</div>
+            </div>
+            <div style="background:rgb(210,196,162);border-radius:4px;padding:14px 12px;margin-top:8px">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--ink)">ASSESS SOLUTION</div>
+            </div>
+            <div style="background:rgb(196,180,139);border-radius:4px;padding:14px 12px;margin-top:8px">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:white">COMMIT TO PRODUCTION</div>
+            </div>
+            <div style="background:#B8A46E;border-radius:4px;padding:14px 12px;margin-top:8px">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:white">COMMIT TO LAUNCH</div>
+            </div>
+          </div>
+
+          <!-- NEEDS row -->
+          <div style="display:contents">
+            <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:10px;padding-top:8px">
+              <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-hint);writing-mode:vertical-rl;transform:rotate(180deg)">NEEDS</span>
+            </div>
+            <div style="background:rgb(222,211,192);border-radius:4px;padding:12px;margin-top:8px">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-bottom:5px">BRIEF DOC INC:</div>
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);line-height:1.7">
+                <li>CLEAR IDEA</li><li>STRATEGIC FIT</li><li>DRAFT BUSINESS CASE</li><li>COST TARGET</li>
+              </ul>
+            </div>
+            <div style="background:rgb(210,196,162);border-radius:4px;padding:12px;margin-top:8px">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-bottom:5px">SOLUTION DOC INC:</div>
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);line-height:1.7">
+                <li>DVPT COST</li><li>LAUNCH TARGET DATE</li><li>RISK ASSESSMENT</li><li>REFINED BUSINESS CASE</li>
+              </ul>
+            </div>
+            <div style="background:rgb(196,180,139);border-radius:4px;padding:12px;margin-top:8px">
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:white;line-height:1.7">
+                <li>PRE-PRODUCTION SAMPLE</li><li>FORECAST</li><li>CLEAR DEFINED BC</li><li>RISK ASSESSMENT</li><li>TIMINGS</li>
+              </ul>
+            </div>
+            <div style="background:#B8A46E;border-radius:4px;padding:12px;margin-top:8px">
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:white;line-height:1.7">
+                <li>PRODUCTION SAMPLE</li><li>FINAL BC INC. PRICING AND ACTUAL COST</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- HOLDERS row -->
+          <div style="display:contents">
+            <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:10px;padding-top:8px">
+              <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-hint);writing-mode:vertical-rl;transform:rotate(180deg)">HOLDERS</span>
+            </div>
+            <div style="background:rgb(222,211,192);border-radius:4px;padding:12px;margin-top:8px">
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);line-height:2">
+                <li>SUBMITTER: ANY TEAM</li><li>APPROVER: LEADERSHIP TEAM</li>
+              </ul>
+            </div>
+            <div style="background:rgb(210,196,162);border-radius:4px;padding:12px;margin-top:8px">
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);line-height:2">
+                <li>SUBMITTER: BUYER</li><li>APPROVER: LEADERSHIP TEAM</li>
+              </ul>
+            </div>
+            <div style="background:rgb(196,180,139);border-radius:4px;padding:12px;margin-top:8px">
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:white;line-height:2">
+                <li>SUBMITTER: PROJECT MANAGER + BUYER</li><li>APPROVER: LEADERSHIP TEAM</li>
+              </ul>
+            </div>
+            <div style="background:#B8A46E;border-radius:4px;padding:12px;margin-top:8px">
+              <ul style="margin:0;padding-left:14px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:white;line-height:2">
+                <li>SUBMITTER: PROJECT MANAGER</li><li>APPROVER: LEADERSHIP TEAM</li>
+              </ul>
+            </div>
+          </div>
+
+        </div><!-- end grid -->
+
+        <!-- Footer notes -->
+        <div style="display:grid;grid-template-columns:64px 1fr 1fr 1fr 1fr;gap:0 14px;margin-top:10px">
+          <div></div>
+          <div style="grid-column:2/4;font-size:8px;letter-spacing:.06em;color:var(--text-hint);text-transform:uppercase;text-align:center">[ FOR GOLD, SILVER &amp; BRONZE LAUNCHES: CAN BE COMBINED AND SIGNED-OFF OFFLINE ]</div>
+          <div></div>
+          <div style="font-size:8px;letter-spacing:.06em;color:var(--text-hint);text-transform:uppercase;text-align:center">[ FOR GOLD, SILVER &amp; BRONZE LAUNCHES: CAN BE COMBINED AND SIGNED-OFF OFFLINE ]</div>
+        </div>
+
+      </div>
+    </div><!-- end diagram -->
+
+    <div id="gateBoard"></div>
+
+    <!-- '20 NPD Gate Process flow diagram -->
+    <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:28px 32px;margin-top:22px;overflow-x:auto">
+      <div style="min-width:980px">
+
+        <!-- Title -->
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px">
+          <div style="font-family:'Georgia',serif;font-size:22px;font-weight:700;color:var(--text-pri);letter-spacing:-0.01em">'20 NPD GATE PROCESS</div>
+          <div style="font-family:'Georgia',serif;font-size:22px;font-weight:400;color:var(--gold);letter-spacing:.25em">JING</div>
+        </div>
+
+        <!--
+          Layout (fixed widths, px):
+          Col A: 110px  — left labels (NPD / star / NON-NPD)
+          Col B: 170px  — Fast-Track NPD box + Standard NPD box
+          Col C: 560px  — gate arrows + details (inner grid)
+          Col D: 110px  — OPERATIONAL box (top-right) + LAUNCH star
+          Total: 950px
+        -->
+        <div style="display:grid;grid-template-columns:110px 170px 1fr 120px;column-gap:0;row-gap:0;align-items:start">
+
+          <!-- ══ COL A: left spine ══ -->
+          <div style="grid-column:1;grid-row:1/4;display:flex;flex-direction:column;align-items:center;padding-top:4px">
+            <!-- NPD label -->
+            <div style="text-align:left;width:100%;padding-left:4px;margin-bottom:10px">
+              <div style="font-family:'Georgia',serif;font-size:16px;font-weight:700;color:var(--text-pri)">NPD</div>
+              <div style="font-size:9.5px;font-style:italic;color:var(--text-hint);line-height:1.45;margin-top:2px">i.e. new ongoing product<br>sold or given to a customer<br>for commercial purpose</div>
+            </div>
+            <!-- dashed line down to star -->
+            <div style="flex:0 0 18px;border-left:1.5px dashed var(--gold)"></div>
+            <!-- IDEA star -->
+            <svg width="48" height="48" viewBox="0 0 48 48" style="flex-shrink:0">
+              <polygon points="24,2 29,18 46,18 33,28 38,44 24,34 10,44 15,28 2,18 19,18" fill="var(--gold)"/>
+              <text x="24" y="29" text-anchor="middle" font-size="8.5" font-weight="700" fill="white" font-family="Inter,sans-serif">IDEA</text>
+            </svg>
+            <!-- dashed line down — spans NPD rows -->
+            <div style="flex:0 0 140px;border-left:1.5px dashed var(--gold)"></div>
+            <!-- arrowhead down -->
+            <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--gold)"></div>
+            <!-- gap then NON-NPD label -->
+            <div style="flex:0 0 18px;border-left:1.5px dashed var(--gold)"></div>
+            <div style="text-align:left;width:100%;padding-left:4px;margin-top:6px">
+              <div style="font-family:'Georgia',serif;font-size:16px;font-weight:700;color:var(--text-pri)">NON-NPD</div>
+              <div style="font-size:9.5px;font-style:italic;color:var(--text-hint);line-height:1.45;margin-top:2px">i.e. support material<br>e.g. gift card</div>
+            </div>
+          </div>
+
+          <!-- ══ COL B row 1: Fast-Track NPD box ══ -->
+          <div style="grid-column:2;grid-row:1;padding:0 12px;padding-top:4px">
+            <div style="font-family:'Georgia',serif;font-size:15px;font-weight:700;color:var(--text-pri);line-height:1.2;margin-bottom:6px">FAST-TRACK<br>NPD</div>
+            <div style="font-size:9.5px;font-style:italic;color:var(--text-sec);margin-bottom:3px">New Product is:</div>
+            <ul style="margin:0;padding-left:13px;font-size:9.5px;font-style:italic;color:var(--text-sec);line-height:1.6">
+              <li>Non-branded</li><li>FOC</li><li>Off-the-shelf</li>
+            </ul>
+            <div style="font-size:9px;font-style:italic;color:var(--text-hint);margin-top:4px;line-height:1.45">e.g. Brewista kettle, tea dispenser for Viking, trade suitcase</div>
+          </div>
+
+          <!-- ══ COL B row 2: Standard NPD box ══ -->
+          <div style="grid-column:2;grid-row:2;padding:0 12px;padding-top:24px">
+            <div style="font-family:'Georgia',serif;font-size:15px;font-weight:700;color:var(--text-pri);line-height:1.2;margin-bottom:6px">STANDARD<br>NPD</div>
+            <div style="font-size:9.5px;font-style:italic;color:var(--text-sec);margin-bottom:3px">New Product is:</div>
+            <ul style="margin:0;padding-left:13px;font-size:9.5px;font-style:italic;color:var(--text-sec);line-height:1.6">
+              <li>Branded</li><li>For sale</li><li>Developed</li>
+            </ul>
+            <div style="font-size:9px;font-style:italic;color:var(--text-hint);margin-top:4px">e.g. TB presenter</div>
+          </div>
+
+          <!-- ══ COL B row 3: NON-NPD (empty — label in col A) ══ -->
+          <div style="grid-column:2;grid-row:3"></div>
+
+          <!-- ══ COL C row 1: Fast-Track gate + details ══ -->
+          <div style="grid-column:3;grid-row:1;display:flex;align-items:flex-start;gap:0;padding-top:4px">
+            <!-- arrow in from col B -->
+            <div style="display:flex;align-items:center;margin-right:8px;margin-top:16px;flex-shrink:0">
+              <div style="width:22px;height:1.5px;background:var(--gold)"></div>
+              <div style="width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--gold)"></div>
+            </div>
+            <!-- Simplified Gate arrow shape -->
+            <div style="flex-shrink:0">
+              <svg viewBox="0 0 120 58" style="width:120px;display:block">
+                <polygon points="0,0 100,0 120,29 100,58 0,58" fill="#8BC4C0"/>
+                <text x="10" y="21" font-family="Georgia,serif" font-size="11" font-weight="700" fill="white">SIMPLIFIED</text>
+                <text x="10" y="38" font-family="Georgia,serif" font-size="11" font-weight="700" fill="white">GATE</text>
+              </svg>
+              <!-- details under gate -->
+              <div style="margin-top:8px;font-size:9px;color:var(--text-sec);line-height:1.7">
+                • <b>Submitted by:</b> Anyone<br>
+                • <b>Owned By:</b> Submitter<br>
+                • <b>Approval:</b> Gate Review Meeting → Leadership Team Meeting
+              </div>
+            </div>
+            <!-- dashed line stretching right → into operational box in col D -->
+            <div style="flex:1;margin-top:29px;border-top:1.5px dashed rgba(184,164,110,0.5)"></div>
+            <!-- arrowhead pointing right into col D -->
+            <div style="margin-top:25px;flex-shrink:0;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid rgba(184,164,110,0.7)"></div>
+          </div>
+
+          <!-- ══ COL C row 2: 4 Standard gates + details ══ -->
+          <div style="grid-column:3;grid-row:2;padding-top:22px">
+            <!-- arrow in + 4 gate shapes -->
+            <div style="display:flex;align-items:center;gap:0;margin-bottom:0">
+              <div style="display:flex;align-items:center;flex-shrink:0;margin-right:8px">
+                <div style="width:22px;height:1.5px;background:var(--gold)"></div>
+                <div style="width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--gold)"></div>
+              </div>
+              <!-- 4 gates inline -->
+              <div style="display:flex;align-items:center;gap:3px;flex:1">
+                <svg viewBox="0 0 110 54" style="flex:1;min-width:0;display:block">
+                  <polygon points="0,0 92,0 110,27 92,54 0,54" fill="#82B59A"/>
+                  <text x="9" y="20" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">BRIEF</text>
+                  <text x="9" y="36" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">GATE</text>
+                </svg>
+                <svg viewBox="0 0 110 54" style="flex:1;min-width:0;display:block">
+                  <polygon points="0,0 92,0 110,27 92,54 0,54" fill="#6B9E87"/>
+                  <text x="5" y="20" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">SOLUTION</text>
+                  <text x="5" y="36" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">GATE</text>
+                </svg>
+                <svg viewBox="0 0 110 54" style="flex:1;min-width:0;display:block">
+                  <polygon points="0,0 92,0 110,27 92,54 0,54" fill="#4F8A72"/>
+                  <text x="3" y="20" font-family="Georgia,serif" font-size="9.5" font-weight="700" fill="white">PRODUCTION</text>
+                  <text x="3" y="36" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">GATE</text>
+                </svg>
+                <svg viewBox="0 0 110 54" style="flex:1;min-width:0;display:block">
+                  <polygon points="0,0 92,0 110,27 92,54 0,54" fill="#1F7A6E"/>
+                  <text x="7" y="20" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">LAUNCH</text>
+                  <text x="7" y="36" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="white">GATE</text>
+                </svg>
+              </div>
+              <!-- dashed line right → into operational box in col D -->
+              <div style="flex-shrink:0;margin-left:6px;display:flex;align-items:center">
+                <div style="width:16px;height:1.5px;border-top:1.5px dashed rgba(184,164,110,0.5)"></div>
+                <div style="width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid rgba(184,164,110,0.7)"></div>
+              </div>
+            </div>
+            <!-- 4-column details under gates -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:9px;padding-left:30px;padding-right:22px">
+              <div style="font-size:9px;color:var(--text-sec);line-height:1.65">• <b>Submitted by:</b> Anyone<br>• <b>Owned By:</b> Submitter<br><br>• <b>Approval:</b></div>
+              <div style="font-size:9px;color:var(--text-sec);line-height:1.65">• <b>Submitted by:</b> Buyer<br>• <b>Owned By:</b> Buyer</div>
+              <div style="font-size:9px;color:var(--text-sec);line-height:1.65">• <b>Submitted by:</b> Buyer + PM<br>• <b>Owned By:</b> Buyer + PM</div>
+              <div style="font-size:9px;color:var(--text-sec);line-height:1.65">• <b>Submitted by:</b> Project Manager<br>• <b>Owned By:</b> PM</div>
+            </div>
+            <!-- Approval note -->
+            <div style="padding-left:calc(30px + 25%);font-size:9px;color:var(--text-hint);line-height:1.7;margin-top:4px">
+              Gate Review Meeting<br>↓<br>Leadership Team Meeting
+            </div>
+          </div>
+
+          <!-- ══ COL C row 3: NON-NPD → operational checklist ══ -->
+          <div style="grid-column:3;grid-row:3;display:flex;align-items:center;gap:0;padding-top:32px">
+            <div style="display:flex;align-items:center;flex-shrink:0">
+              <div style="width:22px;height:1.5px;background:var(--gold)"></div>
+              <div style="width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--gold)"></div>
+            </div>
+            <div style="background:#6B7280;border-radius:6px;padding:10px 16px;text-align:center;margin-left:8px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:white;line-height:1.55">OPERATIONAL<br>CHECK-LIST<br><span style="font-weight:400;font-size:9px">e.g. SKU, PO…</span></div>
+            </div>
+          </div>
+
+          <!-- ══ COL D rows 1+2+3: single SVG — operational box + launch star ══ -->
+          <div style="grid-column:4;grid-row:1/4;padding-left:6px;padding-top:4px">
+            <!--
+              SVG coordinates (height auto-scales):
+              Row 1 gate midpoint ≈ y=29 (centre of 58px simplified gate)
+              Row 2 gate midpoint ≈ row1_height + 22pt padding + 27 = ~107
+              We draw:
+                - Operational box at top (y=0..60)
+                - Horizontal dashed line from left edge at y=29 (row1 mid) → left side of box
+                - Horizontal dashed line from left edge at y=105 (row2 mid) → left side of box, then up to box bottom
+                - Vertical dashed line from box bottom → arrowhead → LAUNCH star
+            -->
+            <svg viewBox="0 0 110 280" style="width:100%;display:block;overflow:visible">
+              <!-- OPERATIONAL CHECK-LIST box -->
+              <rect x="2" y="2" width="106" height="62" rx="6" fill="#6B7280"/>
+              <text x="55" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="white" letter-spacing="0.5">OPERATIONAL</text>
+              <text x="55" y="35" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="white" letter-spacing="0.5">CHECK-LIST</text>
+              <text x="55" y="50" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white" letter-spacing="0.3">e.g. SKU, PO…</text>
+
+              <!-- Arrow from Fast-Track row (row 1, gate centre ≈ y=33 in this SVG's space) -->
+              <!-- Enters from left at y=33, horizontal line to box left edge -->
+              <line x1="0" y1="33" x2="2" y2="33" stroke="rgba(184,164,110,0.7)" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <polygon points="2,29 2,37 8,33" fill="rgba(184,164,110,0.8)"/>
+
+              <!-- Arrow from Standard NPD row (row 2, gate centre ≈ y=105 in SVG space = 22pt gap + 54/2 = ~49 below row1 bottom ~58) -->
+              <!-- We draw an L-shaped path: down from box-right at y=64 to y=105, then left arrow into box right side -->
+              <!-- Actually: line from left at y=105 → right, up to box bottom-right corner, into box -->
+              <!-- Simpler: entry from left at y=108, L up to y=64 (box bottom), then into box -->
+              <line x1="0" y1="108" x2="2" y2="108" stroke="rgba(184,164,110,0.7)" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <line x1="2" y1="108" x2="2" y2="64" stroke="rgba(184,164,110,0.7)" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <polygon points="6,58 6,70 2,64" fill="rgba(184,164,110,0.8)" transform="rotate(-90,4,64)"/>
+
+              <!-- Vertical dashed line from box bottom (y=64) down to arrowhead -->
+              <line x1="55" y1="64" x2="55" y2="188" stroke="rgba(184,164,110,0.7)" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <!-- Arrowhead pointing down -->
+              <polygon points="49,188 61,188 55,196" fill="var(--gold)"/>
+
+              <!-- LAUNCH star centred at x=55, y=225 -->
+              <polygon points="55,200 59,213 74,213 63,221 67,234 55,226 43,234 47,221 36,213 51,213" fill="var(--gold)"/>
+              <text x="55" y="222" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" font-weight="700" fill="white">LAUNCH</text>
+            </svg>
+          </div>
+
+        </div><!-- end main grid -->
+      </div>
+    </div><!-- end second diagram -->
+  </div>
+
+  <!-- Ideas tab -->
+  <div id="view-ideas" style="display:none">
+    <div class="section-header">
+      <span class="section-title" id="ideasCount"></span>
+      <button class="btn btn-teal" style="font-size:12px;padding:6px 14px" onclick="openNewIdea()">+ Add Idea</button>
+    </div>
+    <div class="ideas-panel" id="ideasPanel"></div>
+  </div>
+</div>
+
+<div id="modalMount"></div>
+<div class="toast" id="toast"></div>
+</div><!-- end appBody -->
+
+<script>
+// ── Supabase config (same project as JING Workspace) ─────────────────────────
+const SB_URL = 'https://iuqtbanpkvuyfrhhcwmu.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cXRiYW5wa3Z1eWZyaGhjd211Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1OTMyNTQsImV4cCI6MjA5NzE2OTI1NH0.stfdKZRrWZeMJ4V-UBKqys_4MjVgKOvV804o7D5Z_mY';
+const SB_HEADERS = { 'Content-Type':'application/json', 'apikey':SB_KEY, 'Authorization':'Bearer '+SB_KEY, 'Prefer':'return=representation' };
+
+async function sbFetch(path, opts={}) {
+  const res = await fetch(SB_URL + path, { headers: SB_HEADERS, ...opts });
+  if(!res.ok){ const e = await res.text(); throw new Error(e); }
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+}
+async function dbGet(table, id) {
+  try { const r = await sbFetch(`/rest/v1/${table}?id=eq.${id}&select=data`); return r[0]?.data || null; } catch{ return null; }
+}
+async function dbUpsert(table, id, data) {
+  try {
+    await sbFetch(`/rest/v1/${table}`, {
+      method:'POST',
+      headers:{...SB_HEADERS,'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body: JSON.stringify({ id, data, updated_at: new Date().toISOString() })
+    });
+  } catch(e){ console.error('upsert',e); }
+}
+async function dbDelete(table, id) {
+  try { await sbFetch(`/rest/v1/${table}?id=eq.${id}`,{method:'DELETE',headers:{...SB_HEADERS,'Prefer':'return=minimal'}}); } catch(e){ console.error('delete',e); }
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+function checkPassword() {
+  const val = document.getElementById('pwInput').value;
+  if(val === 'Jd1@nng') {
+    sessionStorage.setItem('jing_auth','1');
+    document.getElementById('passwordScreen').style.display = 'none';
+    document.getElementById('appLoadScreen').style.display = 'flex';
+    load();
+  } else {
+    const err = document.getElementById('pwError');
+    err.textContent = 'Incorrect password — please try again';
+    document.getElementById('pwInput').style.borderColor = '#C93B1A';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+    setTimeout(()=>{ err.textContent=''; document.getElementById('pwInput').style.borderColor='rgba(22,32,64,0.18)'; }, 3000);
+  }
+}
+
+// ── In-memory state (populated from Supabase on load) ────────────────────────
+let _projects = [];
+let _ideas    = [];
+// Gantt data is keyed by project id, lazy-loaded
+const _ganttCache = {};
+
+function loadHub(){ return _projects; }
+function loadIdeas(){ return _ideas; }
+function loadProject(id){ return _ganttCache[id] || null; }
+
+async function saveHub(projects) {
+  _projects = projects;
+  setSyncState('saving');
+  await dbUpsert('jing_gantt_meta', 'hub_projects', projects);
+  setSyncState('saved');
+}
+async function saveIdeas(ideas) {
+  _ideas = ideas;
+  setSyncState('saving');
+  await dbUpsert('jing_gantt_meta', 'hub_ideas', ideas);
+  setSyncState('saved');
+}
+async function saveProjectGantt(id, data) {
+  _ganttCache[id] = data;
+  setSyncState('saving');
+  await dbUpsert('jing_gantt_meta', 'gantt_'+id, data);
+  setSyncState('saved');
+}
+async function deleteProjectData(id) {
+  delete _ganttCache[id];
+  await dbDelete('jing_gantt_meta', 'gantt_'+id);
+}
+
+// Ensure gantt data is loaded for a project before opening it
+async function ensureGanttLoaded(id) {
+  if(_ganttCache[id]) return;
+  const data = await dbGet('jing_gantt_meta', 'gantt_'+id);
+  _ganttCache[id] = data || { projectName:'New Project', projectEnd:'', links:[], workstreams:[] };
+}
+
+// ── Sync indicator ────────────────────────────────────────────────────────────
+function setSyncState(state) {
+  const dot = document.getElementById('syncDotInner');
+  const msg = document.getElementById('syncMsg');
+  if(!dot) return;
+  if(state==='saving'){ dot.style.background='#B8A46E'; msg.textContent='Saving…'; }
+  else if(state==='saved'){ dot.style.background='#82B59A'; msg.textContent='Synced'; }
+  else if(state==='polling'){ dot.style.background='#5FB3A8'; msg.textContent='Checking…'; }
+  else if(state==='error'){ dot.style.background='#C93B1A'; msg.textContent='Offline'; }
+}
+
+// ── Load & poll ───────────────────────────────────────────────────────────────
+async function load() {
+  document.getElementById('loadMsg').textContent = 'Loading projects…';
+  try {
+    const [projData, ideasData] = await Promise.all([
+      dbGet('jing_gantt_meta', 'hub_projects'),
+      dbGet('jing_gantt_meta', 'hub_ideas'),
+    ]);
+    _projects = projData || [];
+    _ideas    = ideasData || [];
+    // Pre-load all gantt data
+    document.getElementById('loadMsg').textContent = 'Loading gantt data…';
+    await Promise.all(_projects.map(async p => {
+      const d = await dbGet('jing_gantt_meta', 'gantt_'+p.id);
+      if(d) _ganttCache[p.id] = d;
+    }));
+  } catch(e) {
+    document.getElementById('appLoadScreen').innerHTML = `
+      <div style="text-align:center;max-width:380px;padding:24px">
+        <div style="font-size:32px;margin-bottom:12px">🔌</div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:#fff">Can't connect</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:16px">${e.message}</div>
+        <button onclick="location.reload()" style="padding:9px 20px;background:#fff;color:#162040;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Retry</button>
+      </div>`;
+    return;
+  }
+  document.getElementById('appLoadScreen').style.display = 'none';
+  document.getElementById('appBody').style.display = '';
+  document.getElementById('syncDot').style.display = 'flex';
+  render();
+
+  // Poll every 30s for changes from other users
+  setInterval(async () => {
+    setSyncState('polling');
+    try {
+      const [projData, ideasData] = await Promise.all([
+        dbGet('jing_gantt_meta', 'hub_projects'),
+        dbGet('jing_gantt_meta', 'hub_ideas'),
+      ]);
+      if(projData) _projects = projData;
+      if(ideasData) _ideas = ideasData;
+      // Reload gantt data for all projects
+      await Promise.all(_projects.map(async p => {
+        const d = await dbGet('jing_gantt_meta', 'gantt_'+p.id);
+        if(d) _ganttCache[p.id] = d;
+      }));
+      setSyncState('saved');
+      render();
+    } catch(e){ setSyncState('error'); }
+  }, 30000);
+}
+
+const IDEAS_KEY  = 'jing_hub_ideas';
+const GANTT_FILE = 'jing_gantt_planner.html';
+
+const STAGES     = ['Idea','Design','Deliver','Roll out','Track','Closed'];
+const TIERS      = ['Must do','Strategic initiative','Simple win','Low priority'];
+const GATES      = ['Brief','Solution','Production','Launch','Review'];
+const CATEGORIES = ['NPD','Business Delivery'];
+const TIER_CLASS = {'Must do':'tier-must','Strategic initiative':'tier-strategic','Simple win':'tier-simple','Low priority':'tier-low'};
+const PROJ_COLORS = ['#162040','#1F7A6E','#1B4332','#5FB3A8','#C93B1A','#B8A46E','#82B59A','#2E5062','#3C3489'];
+
+// Generate month options from current month + 3 years out
+function genMonths() {
+  const months = []; const d = new Date();
+  d.setDate(1);
+  for(let i=0; i<36; i++){
+    months.push(d.toLocaleDateString('en-GB',{month:'short',year:'numeric'}));
+    d.setMonth(d.getMonth()+1);
+  }
+  return months;
+}
+const MONTHS = genMonths();
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function parseDate(s){ if(!s) return null; const d=new Date(s); return isNaN(d)?null:d; }
+function fmtDate(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function calDays(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function today(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+
+// loadHub and loadIdeas defined above
+// storage functions are defined above (Supabase-backed)
+
+// ── Tab + filter state ────────────────────────────────────────────────────────
+let currentTab = 'projects';
+let activeFilter = 'all';
+let activeGateFilter = 'all';
+
+function setTab(tab){
+  currentTab = tab;
+  ['projects','gates','ideas'].forEach(t=>{
+    document.getElementById('view-'+t).style.display = t===tab ? '' : 'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='ideas') renderIdeas();
+  if(tab==='gates') renderGateBoard();
+  if(tab==='projects') render();
+}
+
+function setFilter(f){
+  activeFilter = f;
+  ['all','npd','delivery'].forEach(k=>document.getElementById('fp-'+k)?.classList.remove('active'));
+  const key = f==='all'?'all': f==='NPD'?'npd':'delivery';
+  document.getElementById('fp-'+key)?.classList.add('active');
+  render();
+}
+
+function setGateFilter(f){
+  activeGateFilter = f;
+  ['all','npd','delivery'].forEach(k=>document.getElementById('gp-'+k)?.classList.remove('active'));
+  const key = f==='all'?'all': f==='NPD'?'npd':'delivery';
+  document.getElementById('gp-'+key)?.classList.add('active');
+  renderGateBoard();
+}
+
+function projectStats(ganttData){
+  if(!ganttData) return {total:0,done:0,risk:0,pct:0,wsCount:0};
+  const allTasks=ganttData.workstreams.flatMap(w=>w.tasks);
+  const done=allTasks.filter(t=>t.status==='Complete').length;
+  const t0=today();
+  const risk=allTasks.filter(t=>{
+    if(t.status==='Complete') return false;
+    const due=parseDate(t.dueDate); if(!due) return false;
+    if(t.status==='Blocked'||calDays(t0,due)<0) return true;
+    if(t.duration){ let d=new Date(due),r=t.duration; while(r>0){d.setDate(d.getDate()-1);if(d.getDay()!==0&&d.getDay()!==6)r--;} if(calDays(t0,d)<0) return true; }
+    return false;
+  }).length;
+  return {total:allTasks.length,done,risk,pct:allTasks.length?Math.round(done/allTasks.length*100):0,wsCount:ganttData.workstreams.length};
+}
+
+// ── Render projects ───────────────────────────────────────────────────────────
+function render(){
+  const allProjects = loadHub();
+  const t = today();
+
+  // Stats strip — always counts all
+  let tT=0,tR=0,tD=0,offTrack=0;
+  allProjects.forEach(p=>{ const g=loadProject(p.id),s=projectStats(g); tT+=s.total; tR+=s.risk; tD+=s.done; if(p.trackStatus==='Off track') offTrack++; });
+  document.getElementById('statsStrip').innerHTML=[
+    {l:'Projects',    v:allProjects.length, c:'#B0D9E8'},
+    {l:'Total Tasks', v:tT,                 c:'#5FB3A8'},
+    {l:'At Risk',     v:tR,                 c:tR>0?'#C93B1A':'#82B59A'},
+    {l:'Off Track',   v:offTrack,           c:offTrack>0?'#C93B1A':'#82B59A'},
+    {l:'Complete',    v:tD,                 c:'#82B59A'},
+  ].map(s=>`<div><div class="stat-n" style="color:${s.c}">${s.v}</div><div class="stat-l">${s.l}</div></div>`).join('');
+  document.getElementById('todayLabel').textContent='Today: '+fmtDate(t);
+
+  // Apply category filter
+  const filtered = activeFilter==='all' ? allProjects : allProjects.filter(p=>p.category===activeFilter);
+  document.getElementById('projCount').textContent=`${filtered.length} Project${filtered.length!==1?'s':''}`;
+
+  if(filtered.length===0){
+    document.getElementById('projGrid').innerHTML=`<button class="proj-add" onclick="openNewProject()"><div class="proj-add-icon">＋</div><div>Create your first project</div><div style="font-size:11px;opacity:.6">Gantt planner with workstreams & tasks</div></button>`;
+    return;
+  }
+
+  // Group by category
+  const groups = {};
+  CATEGORIES.forEach(c=>{ groups[c]=[]; });
+  groups['Uncategorised']=[];
+  filtered.forEach(p=>{ const c = CATEGORIES.includes(p.category)?p.category:'Uncategorised'; groups[c].push(p); });
+
+  let html='';
+  for(const [cat, projs] of Object.entries(groups)){
+    if(!projs.length) continue;
+    const catClass = cat==='NPD'?'cat-npd': cat==='Business Delivery'?'cat-delivery':'cat-missing';
+    html+=`<div class="cat-section">
+      <div class="cat-section-title">
+        <span class="proj-tier ${catClass}" style="font-size:10px">${esc(cat)}</span>
+        <span class="cat-section-count">${projs.length} project${projs.length!==1?'s':''}</span>
+      </div>
+      <div class="proj-grid">`;
+    for(const proj of projs){ html+=renderProjCard(proj,t); }
+    html+=`</div></div>`;
+  }
+
+  if(activeFilter==='all'){
+    html+=`<button class="proj-add" onclick="openNewProject()"><div class="proj-add-icon">＋</div><div>New Project</div></button>`;
+  }
+  document.getElementById('projGrid').innerHTML=html;
+}
+
+function renderProjCard(proj, t){
+  const gantt=loadProject(proj.id), stats=projectStats(gantt);
+  const isOffTrack = proj.trackStatus==='Off track';
+  const accentColor = proj.color||'#162040';
+  const due=parseDate(proj.endDate), daysLeft=due?calDays(t,due):null;
+  const stageIdx=STAGES.indexOf(proj.stage||'Idea');
+  const tierClass=TIER_CLASS[proj.tier]||'tier-low';
+  const catClass = proj.category==='NPD'?'cat-npd': proj.category==='Business Delivery'?'cat-delivery':'';
+  const pips=STAGES.map((s,i)=>`<div class="stage-pip${i<stageIdx?' done':i===stageIdx?' active':''}"></div>`).join('');
+  return `<div class="proj-card${isOffTrack?' off-track':''}" onclick="openProject('${proj.id}')">
+    <div class="proj-card-accent" style="background:${accentColor}"></div>
+    <div class="proj-card-top">
+      <div class="proj-name"><span class="proj-dot" style="background:${accentColor}"></span>${esc(proj.name)}</div>
+      <div class="proj-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-surf btn-sm" onclick="openEditProject('${proj.id}')">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('${proj.id}')">🗑</button>
+      </div>
+    </div>
+    <div class="proj-badges">
+      ${proj.category?`<span class="proj-tier ${catClass}">${esc(proj.category)}</span>`:''}
+      ${proj.tier?`<span class="proj-tier ${tierClass}">${esc(proj.tier)}</span>`:''}
+      ${proj.trackStatus?`<span class="proj-track ${isOffTrack?'track-off':'track-on'}">${esc(proj.trackStatus)}</span>`:''}
+    </div>
+    ${proj.description?`<div class="proj-desc">${esc(proj.description)}</div>`:''}
+    <div class="proj-stage-wrap">
+      <div class="proj-stage-label">Stage</div>
+      <div class="proj-stage-bar">${pips}</div>
+      <div class="stage-name">${esc(proj.stage||'Idea')}</div>
+    </div>
+    <div class="proj-meta-grid">
+      <div class="proj-meta-item"><span class="proj-meta-label">Lead</span><span class="proj-meta-val${!proj.lead?' muted':''}">${esc(proj.lead||'—')}</span></div>
+      <div class="proj-meta-item"><span class="proj-meta-label">End Date</span><span class="proj-meta-val${daysLeft!==null&&daysLeft<0?' danger':''}">${proj.endDate?fmtDate(proj.endDate)+'<span style="font-size:10px;font-weight:400;color:'+(daysLeft<0?'var(--coral)':'var(--text-hint)')+'"> ('+(daysLeft>=0?daysLeft+'d':Math.abs(daysLeft)+'d over')+')</span>':'<span class="muted">—</span>'}</span></div>
+      <div class="proj-meta-item"><span class="proj-meta-label">Next Gate</span><span class="proj-meta-val${!proj.nextGate?' muted':''}">${esc(proj.nextGate||'—')}</span></div>
+      <div class="proj-meta-item"><span class="proj-meta-label">Gate Target</span><span class="proj-meta-val${!proj.gateMonth?' muted':''}">${esc(proj.gateMonth||'—')}</span></div>
+    </div>
+    <div class="proj-progress-wrap">
+      <div class="proj-progress-label">
+        <span class="proj-progress-txt">${stats.done} of ${stats.total} tasks complete</span>
+        <span class="proj-progress-pct">${stats.pct}%</span>
+      </div>
+      <div class="proj-progress-bar"><div class="proj-progress-fill" style="width:${stats.pct}%;background:${accentColor}"></div></div>
+    </div>
+    <div class="proj-footer">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span class="proj-count-item">📋 ${stats.total} task${stats.total!==1?'s':''}</span>
+        <span class="proj-count-item">🗂 ${stats.wsCount} workstream${stats.wsCount!==1?'s':''}</span>
+        ${stats.risk>0?`<span class="proj-count-item" style="color:var(--coral)">🔴 ${stats.risk} at risk</span>`:''}
+      </div>
+      <button class="btn btn-ink btn-sm" onclick="event.stopPropagation();openProject('${proj.id}')">Open →</button>
+    </div>
+    ${(()=>{ const gl=loadProjectLinks(proj.id); return gl.length?`<div class="proj-links-row" onclick="event.stopPropagation()">${gl.map(l=>`<a href="${esc(ensureUrl(l.url))}" target="_blank" rel="noopener" class="proj-link-chip" onclick="event.stopPropagation()">🔗 ${esc(l.label||l.url)}</a>`).join('')}<button class="btn btn-surf btn-sm" style="margin-left:auto" onclick="event.stopPropagation();openProjectLinks('${proj.id}')">✎</button></div>`:`<div class="proj-links-row" onclick="event.stopPropagation()"><button class="btn btn-surf btn-sm" onclick="event.stopPropagation();openProjectLinks('${proj.id}')">🔗 Add links</button></div>`; })()}
+  </div>`;
+}
+
+// ── Gate board ────────────────────────────────────────────────────────────────
+function renderGateBoard(){
+  const allProjects = loadHub();
+  const t = today();
+  const filtered = activeGateFilter==='all' ? allProjects : allProjects.filter(p=>p.category===activeGateFilter);
+
+  let html = '<div class="gate-board">';
+  for(const gate of GATES){
+    const projs = filtered.filter(p=>(p.nextGate||'')=== gate);
+    const offCount = projs.filter(p=>p.trackStatus==='Off track').length;
+    html+=`<div class="gate-col">
+      <div class="gate-col-header">
+        <span class="gate-col-title">${esc(gate)}</span>
+        <span class="gate-col-count">${projs.length}${offCount?` · <span style="color:#F5A89A">${offCount} off</span>`:''}</span>
+      </div>`;
+    if(!projs.length){ html+=`<div class="gate-empty">No projects</div>`; }
+    for(const proj of projs){
+      const stats = projectStats(loadProject(proj.id));
+      const isOff = proj.trackStatus==='Off track';
+      const accentColor = proj.color||'#162040';
+      const tierClass = TIER_CLASS[proj.tier]||'tier-low';
+      const catClass = proj.category==='NPD'?'cat-npd': proj.category==='Business Delivery'?'cat-delivery':'';
+      const due = parseDate(proj.endDate), daysLeft = due?calDays(t,due):null;
+      html+=`<div class="gate-card ${isOff?'off-track':'on-track'}" onclick="openProject('${proj.id}')">
+        <div class="gate-card-name">${esc(proj.name)}</div>
+        <div class="gate-card-badges">
+          ${proj.category?`<span class="gate-badge ${catClass}">${esc(proj.category)}</span>`:''}
+          ${proj.tier?`<span class="gate-badge ${tierClass}">${esc(proj.tier)}</span>`:''}
+          <span class="gate-badge ${isOff?'track-off':'track-on'}">${isOff?'Off track':'On track'}</span>
+        </div>
+        <div class="gate-card-meta">
+          ${proj.lead?`<span>👤 ${esc(proj.lead)}</span>`:''}
+          ${proj.gateMonth?`<span>🎯 ${esc(proj.gateMonth)}</span>`:''}
+          ${due?`<span style="color:${daysLeft<0?'var(--coral)':'inherit'}">📅 ${fmtDate(proj.endDate)}${daysLeft!==null?' ('+(daysLeft>=0?daysLeft+'d':Math.abs(daysLeft)+'d over')+')':''}</span>`:''}
+          <span>Stage: ${esc(proj.stage||'Idea')}</span>
+        </div>
+        <div class="gate-prog-bar"><div class="gate-prog-fill" style="width:${stats.pct}%;background:${accentColor}"></div></div>
+        <div style="font-size:10px;color:var(--text-hint);margin-top:3px;text-align:right">${stats.pct}% complete</div>
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+
+  // Also show projects with no gate set
+  const noGate = filtered.filter(p=>!p.nextGate||!GATES.includes(p.nextGate));
+  if(noGate.length){
+    html+=`<div class="gate-col" style="grid-column:1/-1">
+      <div class="gate-col-header"><span class="gate-col-title">No Gate Assigned</span><span class="gate-col-count">${noGate.length}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px">`;
+    for(const proj of noGate){
+      const isOff=proj.trackStatus==='Off track';
+      html+=`<div class="gate-card ${isOff?'off-track':'on-track'}" style="width:200px;flex-shrink:0" onclick="openProject('${proj.id}')">
+        <div class="gate-card-name">${esc(proj.name)}</div>
+        <div class="gate-card-badges"><span class="gate-badge ${isOff?'track-off':'track-on'}">${isOff?'Off track':'On track'}</span></div>
+      </div>`;
+    }
+    html+=`</div></div>`;
+  }
+
+  html+='</div>';
+  document.getElementById('gateBoard').innerHTML=html;
+}
+
+function openProject(id){ window.location.href=`${GANTT_FILE}#${id}`; }
+
+// ── Modal helpers ─────────────────────────────────────────────────────────────
+function closeModal(){ document.getElementById('modalMount').innerHTML=''; }
+
+// ── Project links (stored inside the gantt data) ──────────────────────────────
+function ensureUrl(u){ return u&&!u.match(/^https?:\/\//i)?'https://'+u:u; }
+
+function loadProjectLinks(id){
+  const g=loadProject(id); return g?.links||[];
+}
+
+function openProjectLinks(id){
+  const links=loadProjectLinks(id);
+  const proj=loadHub().find(p=>p.id===id);
+  document.getElementById('modalMount').innerHTML=`
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">🔗 Links — ${esc(proj?.name||'Project')}</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div id="proj-links-body">${buildProjectLinksBody(id,links)}</div>
+        <div class="modal-actions"><button class="btn btn-surf" onclick="closeModal()">Done</button></div>
+      </div>
+    </div>`;
+  setTimeout(()=>document.getElementById('pl-label')?.focus(),50);
+}
+
+function buildProjectLinksBody(id,links){
+  const items=links.map((l,i)=>`
+    <div class="link-item">
+      <span>🔗</span>
+      <span class="link-item-label">${esc(l.label||'Untitled')}</span>
+      <a href="${esc(ensureUrl(l.url))}" target="_blank" class="link-item-url">${esc(l.url)}</a>
+      <button class="btn btn-danger btn-sm" onclick="removeProjectLink('${id}',${i})">✕</button>
+    </div>`).join('');
+  return `<div class="links-section">
+    <div class="links-section-header">Links (${links.length})</div>
+    ${items||'<div style="padding:12px 16px;font-size:12px;color:var(--text-hint)">No links yet</div>'}
+    <div class="add-link-row">
+      <input class="link-input" id="pl-label" placeholder="Label (e.g. Brief doc)" style="flex:1.2">
+      <input class="link-input" id="pl-url" placeholder="URL" style="flex:2">
+      <button class="btn btn-ink" style="font-size:11px;padding:5px 12px;flex-shrink:0" onclick="addProjectLink('${id}')">Add</button>
+    </div>
+  </div>`;
+}
+
+async function addProjectLink(id){
+  const label=document.getElementById('pl-label').value.trim();
+  const url=document.getElementById('pl-url').value.trim();
+  if(!url){showToast('Please enter a URL');return;}
+  const g=loadProject(id)||{projectName:'',projectEnd:'',links:[],workstreams:[]};
+  if(!g.links)g.links=[];
+  g.links.push({label:label||url,url});
+  await saveProjectGantt(id,g);
+  document.getElementById('proj-links-body').innerHTML=buildProjectLinksBody(id,g.links);
+  render();
+  setTimeout(()=>document.getElementById('pl-label')?.focus(),50);
+}
+
+async function removeProjectLink(id,idx){
+  const g=loadProject(id); if(!g) return;
+  if(!g.links)g.links=[];
+  g.links.splice(idx,1);
+  await saveProjectGantt(id,g);
+  document.getElementById('proj-links-body').innerHTML=buildProjectLinksBody(id,g.links);
+  render();
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+let selectedColor = PROJ_COLORS[0];
+function selColor(c){
+  selectedColor=c;
+  document.querySelectorAll('.copt').forEach(el=>el.classList.toggle('selected',el.dataset.c===c));
+}
+
+function openNewProject(){ openProjectModal(null); }
+function openEditProject(id){ openProjectModal(loadHub().find(p=>p.id===id)); }
+
+function openProjectModal(proj){
+  selectedColor=proj?.color||PROJ_COLORS[0];
+  const swatches=PROJ_COLORS.map(c=>`<span class="copt${c===selectedColor?' selected':''}" data-c="${c}" style="background:${c}" onclick="selColor('${c}')"></span>`).join('');
+
+  document.getElementById('modalMount').innerHTML=`
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">${proj?'Edit Project':'New Project'}</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Project Name</label>
+        <input class="form-input" id="p-name" value="${esc(proj?.name||'')}" placeholder="e.g. US Expansion">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="p-desc" placeholder="What is this project about?">${esc(proj?.description||'')}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Accent Colour</label>
+        <div class="color-swatches">${swatches}</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category <span style="color:var(--coral)">*</span></label>
+          <select class="form-select" id="p-cat" required style="${!proj?.category?'border-color:var(--gold)':''}">
+            <option value="">Select category…</option>
+            ${CATEGORIES.map(c=>`<option${c===(proj?.category||'')?' selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tier</label>
+          <select class="form-select" id="p-tier">
+            <option value="">Select tier</option>
+            ${TIERS.map(t=>`<option${t===(proj?.tier||'')?' selected':''}>${t}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Track Status</label>
+          <select class="form-select" id="p-track">
+            <option${(proj?.trackStatus||'On track')==='On track'?' selected':''}>On track</option>
+            <option${proj?.trackStatus==='Off track'?' selected':''}>Off track</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lead</label>
+          <input class="form-input" id="p-lead" value="${esc(proj?.lead||'')}" placeholder="Name or team">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Stage</label>
+          <select class="form-select" id="p-stage" onchange="autoSelectGate(this.value)">
+            ${STAGES.map(s=>`<option${s===(proj?.stage||'Idea')?' selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Next Stage Gate</label>
+          <select class="form-select" id="p-gate">
+            <option value="">Select gate</option>
+            ${GATES.map(g=>`<option${g===(proj?.nextGate||'')?' selected':''}>${g}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Gate Target Month</label>
+          <select class="form-select" id="p-gmonth">
+            <option value="">Select month</option>
+            ${MONTHS.map(m=>`<option${m===(proj?.gateMonth||'')?' selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target End Date</label>
+          <input class="form-input" id="p-end" type="date" value="${proj?.endDate||''}">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-surf" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-ink" onclick="saveProject('${proj?.id||''}')">Save Project</button>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>document.getElementById('p-name')?.focus(),50);
+}
+
+function autoSelectGate(stage) {
+  const STAGE_GATE_MAP = {
+    'Idea':     'Brief',
+    'Design':   'Solution',
+    'Deliver':  'Production',
+    'Roll out': 'Launch',
+    'Track':    'Review',
+    'Closed':   ''
+  };
+  const gate = STAGE_GATE_MAP[stage];
+  if (gate === undefined) return;
+  const sel = document.getElementById('p-gate');
+  if (!sel) return;
+  const opt = Array.from(sel.options).find(o => o.value.toLowerCase() === gate.toLowerCase() || o.text.toLowerCase() === gate.toLowerCase());
+  if (opt) sel.value = opt.value;
+  else if (gate === '') sel.value = '';
+}
+
+async function saveProject(existingId){
+  const name=document.getElementById('p-name').value.trim();
+  if(!name){ showToast('Please enter a project name'); return; }
+  const category=document.getElementById('p-cat').value;
+  if(!category){ showToast('Please select a category (NPD or Business Delivery)'); document.getElementById('p-cat').style.borderColor='var(--coral)'; return; }
+  const projects=loadHub();
+  const data={
+    name,
+    category,
+    description: document.getElementById('p-desc').value.trim(),
+    color: selectedColor,
+    tier: document.getElementById('p-tier').value,
+    trackStatus: document.getElementById('p-track').value,
+    lead: document.getElementById('p-lead').value.trim(),
+    stage: document.getElementById('p-stage').value,
+    nextGate: document.getElementById('p-gate').value,
+    gateMonth: document.getElementById('p-gmonth').value,
+    endDate: document.getElementById('p-end').value,
+    updatedAt: new Date().toISOString(),
+  };
+  if(existingId){
+    const idx=projects.findIndex(p=>p.id===existingId);
+    if(idx>-1) projects[idx]={...projects[idx],...data};
+    const gantt=loadProject(existingId);
+    if(gantt){ gantt.projectName=name; gantt.projectEnd=data.endDate||gantt.projectEnd; saveProjectGantt(existingId,gantt); }
+  } else {
+    const id=uid();
+    projects.push({id,...data,createdAt:new Date().toISOString()});
+    saveProjectGantt(id,{projectName:name,projectEnd:data.endDate||'',workstreams:[]});
+  }
+  await saveHub(projects); closeModal(); render();
+}
+
+async function confirmDelete(id){
+  const projects=loadHub(), proj=projects.find(p=>p.id===id); if(!proj) return;
+  if(!confirm(`Delete "${proj.name}"?\n\nThis will permanently remove the project and all its data.`)) return;
+  await saveHub(projects.filter(p=>p.id!==id)); await deleteProjectData(id); render(); showToast(`"${proj.name}" deleted`);
+}
+
+// ── Ideas render ──────────────────────────────────────────────────────────────
+function renderIdeas(){
+  const ideas = loadIdeas();
+  const t = today();
+  document.getElementById('ideasCount').textContent = `${ideas.length} Idea${ideas.length!==1?'s':''}`;
+
+  if(ideas.length===0){
+    document.getElementById('ideasPanel').innerHTML=`<div class="ideas-empty"><div class="ideas-empty-icon">💡</div><div style="font-weight:500;margin-bottom:4px">No ideas yet</div><div>Capture project ideas before they're ready to start</div></div>`;
+    return;
+  }
+
+  let html = `<div class="ideas-header"><span class="ideas-header-title">Project Ideas</span><span style="font-size:11px;color:var(--text-hint)">${ideas.length} idea${ideas.length!==1?'s':''}</span></div>`;
+  for(const idea of ideas){
+    const tierClass = TIER_CLASS[idea.tier]||'tier-low';
+    const reviewDate = parseDate(idea.reviewDate);
+    const daysToReview = reviewDate ? calDays(t, reviewDate) : null;
+    const isOverdue = daysToReview !== null && daysToReview < 0;
+    const reviewStr = reviewDate
+      ? `${fmtDate(reviewDate)} ${daysToReview!==null ? `(${daysToReview>=0?daysToReview+'d':Math.abs(daysToReview)+'d overdue'})` : ''}`
+      : '—';
+
+    html += `<div class="idea-row">
+      <div class="idea-main">
+        <div class="idea-top">
+          <span class="idea-name">${esc(idea.name)}</span>
+          ${idea.tier ? `<span class="proj-tier ${tierClass}">${esc(idea.tier)}</span>` : ''}
+        </div>
+        ${idea.description ? `<div class="idea-desc">${esc(idea.description)}</div>` : ''}
+        <div class="idea-meta">
+          ${idea.owner ? `<span class="idea-meta-item">👤 ${esc(idea.owner)}</span>` : ''}
+          <span class="idea-meta-item${isOverdue?' overdue':''}">📅 Review: ${reviewStr}</span>
+        </div>
+      </div>
+      <div class="idea-actions">
+        <button class="btn btn-surf btn-sm" title="Promote to project" onclick="promoteIdea('${idea.id}')">🚀 Promote</button>
+        <button class="btn btn-surf btn-sm" onclick="openEditIdea('${idea.id}')">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteIdea('${idea.id}')">🗑</button>
+      </div>
+    </div>`;
+  }
+  document.getElementById('ideasPanel').innerHTML = html;
+}
+
+// ── Ideas CRUD ────────────────────────────────────────────────────────────────
+function openNewIdea(){ openIdeaModal(null); }
+function openEditIdea(id){ openIdeaModal(loadIdeas().find(i=>i.id===id)); }
+
+function openIdeaModal(idea){
+  document.getElementById('modalMount').innerHTML=`
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">${idea?'Edit Idea':'New Idea'}</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Idea Name</label>
+        <input class="form-input" id="i-name" value="${esc(idea?.name||'')}" placeholder="What's the idea?">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="i-desc" placeholder="Brief description of the opportunity or problem…">${esc(idea?.description||'')}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Owner</label>
+          <input class="form-input" id="i-owner" value="${esc(idea?.owner||'')}" placeholder="Who owns this idea?">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Review Date</label>
+          <input class="form-input" id="i-review" type="date" value="${idea?.reviewDate||''}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tier</label>
+        <select class="form-select" id="i-tier">
+          <option value="">Select tier</option>
+          ${TIERS.map(t=>`<option${t===(idea?.tier||'')?' selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-surf" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-ink" onclick="saveIdea('${idea?.id||''}')">Save Idea</button>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>document.getElementById('i-name')?.focus(),50);
+}
+
+async function saveIdea(existingId){
+  const name = document.getElementById('i-name').value.trim();
+  if(!name){ showToast('Please enter an idea name'); return; }
+  const ideas = loadIdeas();
+  const data = {
+    name,
+    description: document.getElementById('i-desc').value.trim(),
+    owner: document.getElementById('i-owner').value.trim(),
+    reviewDate: document.getElementById('i-review').value,
+    tier: document.getElementById('i-tier').value,
+    updatedAt: new Date().toISOString(),
+  };
+  if(existingId){
+    const idx = ideas.findIndex(i=>i.id===existingId);
+    if(idx>-1) ideas[idx] = {...ideas[idx],...data};
+  } else {
+    ideas.push({id:uid(),...data,createdAt:new Date().toISOString()});
+  }
+  await saveIdeas(ideas); closeModal(); renderIdeas();
+}
+
+async function deleteIdea(id){
+  const ideas = loadIdeas(), idea = ideas.find(i=>i.id===id);
+  if(!idea) return;
+  if(!confirm(`Delete "${idea.name}"?`)) return;
+  await saveIdeas(ideas.filter(i=>i.id!==id)); renderIdeas(); showToast(`"${idea.name}" deleted`);
+}
+
+async function promoteIdea(id){
+  const ideas = loadIdeas(), idea = ideas.find(i=>i.id===id);
+  if(!idea) return;
+  if(!confirm(`Promote "${idea.name}" to a project?\n\nThis will create a new project and remove it from the ideas list.`)) return;
+  // Create project from idea
+  const newId = uid();
+  const projects = loadHub();
+  projects.push({
+    id: newId,
+    name: idea.name,
+    description: idea.description,
+    color: PROJ_COLORS[0],
+    tier: idea.tier,
+    lead: idea.owner,
+    trackStatus: 'On track',
+    stage: 'Idea',
+    nextGate: 'Brief',
+    gateMonth: '',
+    endDate: '',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  await saveHub(projects);
+  await saveProjectGantt(newId,{projectName:idea.name,projectEnd:'',workstreams:[]});
+  // Remove from ideas
+  await saveIdeas(ideas.filter(i=>i.id!==id));
+  showToast(`"${idea.name}" promoted to project`);
+  setTab('projects');
+  render();
+}
+
+let toastTimer;
+function showToast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2800); }
+
+// ── Boot (after all functions defined) ───────────────────────────────────────
+if(sessionStorage.getItem('jing_auth')==='1'){
+  document.getElementById('appLoadScreen').style.display = 'flex';
+  load();
+} else {
+  document.getElementById('passwordScreen').style.display = 'flex';
+  setTimeout(()=>document.getElementById('pwInput')?.focus(), 100);
+}
+</script>
+</body>
+</html>
