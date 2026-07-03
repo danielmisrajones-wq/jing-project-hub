@@ -270,7 +270,7 @@ body { font-family:var(--font); background:var(--bg); color:var(--text-pri); fon
       </svg>
       <div><div class="wordmark">Workspace</div><div class="sub">Gantt Planner</div></div>
       <div class="brand-divider"></div>
-      <a href="jing_gantt_hub.html" class="back-btn" id="backBtn" style="display:none">← All Projects</a>
+      <a id="backBtn" class="back-btn" style="display:none">← All Projects</a>
       <input class="proj-name-input" id="projName" value="Project" placeholder="Project name…" oninput="state.projectName=this.value;await saveState();updateStats()">
     </div>
     <div class="header-actions">
@@ -369,7 +369,11 @@ function setSyncState(s) {
 const PROJECT_ID  = window.location.hash.slice(1) || null;
 const DB_KEY      = PROJECT_ID ? 'gantt_'+PROJECT_ID : 'gantt_standalone';
 const HUB_KEY_DB  = 'hub_projects';
-if(PROJECT_ID) document.getElementById('backBtn').style.display='flex';
+if(PROJECT_ID) {
+  const backBtn = document.getElementById('backBtn');
+  backBtn.style.display='flex';
+  backBtn.href = window.location.href.replace(/[^/]*$/, '') + 'jing_gantt_hub.html';
+}
 
 function dateStr(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; }
 function uid(){ return Math.random().toString(36).slice(2,9); }
